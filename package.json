@@ -1,15 +1,15 @@
 {
   "name": "nexasecure-snapshot",
   "private": true,
-  "version": "1.8.8",
-  "description": "Snapshot: screen capture and markup for macOS and Windows, by NexaSecure Cloud and AI.",
+  "version": "1.9.0",
+  "description": "NexaShot: screen capture and markup for macOS and Windows, by NexaSecure Cloud and AI.",
   "author": "NexaSecure Cloud and AI",
   "repository": {
     "type": "git",
-    "url": "https://github.com/atifrather001/snapshot"
+    "url": "https://github.com/atifrather001/nexashot"
   },
   "bugs": {
-    "url": "https://github.com/atifrather001/snapshot/issues"
+    "url": "https://github.com/atifrather001/nexashot/issues"
   },
   "main": "electron/main.cjs",
   "scripts": {
@@ -45,7 +45,7 @@
   },
   "build": {
     "appId": "com.nexasecure.snapshot",
-    "productName": "Snapshot",
+    "productName": "NexaShot",
     "files": [
       "dist/**/*",
       "electron/**/*",
@@ -62,7 +62,7 @@
       ],
       "icon": "build/icon.png",
       "extendInfo": {
-        "NSScreenCaptureUsageDescription": "Snapshot needs screen recording access to capture regions, windows and full screens."
+        "NSScreenCaptureUsageDescription": "NexaShot needs screen recording access to capture regions, windows and full screens."
       },
       "artifactName": "${productName}-${version}-${arch}.${ext}",
       "identity": null,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
-<title>About Snapshot</title>
+<title>About NexaShot</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -37,6 +37,7 @@
     font: 11px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #B5BDC8;
     -webkit-user-select: text; user-select: text; white-space: pre-wrap; word-break: break-word;
   }
+  .formerly { margin-top: 2px; color: #7D8796; font-size: 11.5px; }
   .copy {
     margin-top: 8px; background: none; border: 0; color: #7D8796; font: inherit; font-size: 12px;
     display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 2px 6px; border-radius: 5px;
@@ -51,9 +52,10 @@
 <body>
   <div class="drag"></div>
   <div class="icon"><img src="assets/icon.png" alt="" /></div>
-  <h1 id="name">Snapshot</h1>
+  <h1 id="name">NexaShot</h1>
   <div class="version" id="version">Version</div>
   <div class="tagline">An App by NexaSecure Cloud and AI</div>
+  <div class="formerly">Formerly Snapshot</div>
   <p class="desc">A screen capture and markup tool for macOS and Windows. Grab a region, a window or the whole screen, mark it up with arrows, text, highlights and blur, then copy, save or share it.</p>
 
   <div class="buttons">
@@ -98,8 +100,8 @@
     document.getElementById("info").textContent = text;
     const gh = document.getElementById("github");
     const issue = document.getElementById("issue");
-    if (!i.repoUrl) { gh.disabled = true; gh.title = "No GitHub repository has been set for Snapshot yet"; }
-    if (!i.bugsUrl) { issue.disabled = true; issue.title = "No issue tracker has been set for Snapshot yet"; }
+    if (!i.repoUrl) { gh.disabled = true; gh.title = "No GitHub repository has been set for NexaShot yet"; }
+    if (!i.bugsUrl) { issue.disabled = true; issue.title = "No issue tracker has been set for NexaShot yet"; }
     gh.onclick = () => api.open("repo");
     issue.onclick = () => api.open("bugs");
     document.getElementById("copy").onclick = () => {

@@ -1,8 +1,8 @@
-# Snapshot
+# NexaShot
 
 Screen capture and markup for macOS and Windows, by **NexaSecure Cloud and AI**.
 
-![Snapshot](docs/screens/home.png)
+![NexaShot](docs/screens/home.png)
 
 ## What it does
 
@@ -22,15 +22,15 @@ Get the installers from [Releases](../../releases):
 
 | File | For |
 |---|---|
-| `Snapshot-Setup-<version>-x64.exe` | Windows 10/11 installer |
-| `Snapshot-Portable-<version>-x64.exe` | Windows, no install needed |
-| `Snapshot-<version>-arm64.dmg` | Mac with Apple silicon |
-| `Snapshot-<version>-x64.dmg` | Mac with an Intel chip |
+| `NexaShot-Setup-<version>-x64.exe` | Windows 10/11 installer |
+| `NexaShot-Portable-<version>-x64.exe` | Windows, no install needed |
+| `NexaShot-<version>-arm64.dmg` | Mac with Apple silicon |
+| `NexaShot-<version>-x64.dmg` | Mac with an Intel chip |
 
 * **Windows**: the installer isn't code-signed yet, so SmartScreen shows "Windows protected your PC".
   Click **More info**, then **Run anyway**.
 * **Mac**: the app isn't notarized, so the first launch needs right-click → **Open**. The first capture
-  asks for Screen Recording permission; turn it on, then quit and reopen Snapshot.
+  asks for Screen Recording permission; turn it on, then quit and reopen NexaShot.
 
 ## Shortcuts
 
@@ -44,20 +44,20 @@ Capture shortcuts work from any app and can be changed in **Settings** (bottom o
 | Scrolling capture | ⌘ ⇧ ⌥ S | Ctrl+Shift+Alt+S |
 | Grab Text | ⌘ ⇧ ⌥ T | Ctrl+Shift+Alt+T |
 
-Snapshot won't let you pick keys that other capture tools or the OS already use for screenshots
+NexaShot won't let you pick keys that other capture tools or the OS already use for screenshots
 (Print Screen, Ctrl+Shift+C, ⇧ ⌘ O, Win+Shift+S, ⌘ ⇧ 3/4/5), so it can run alongside them.
 
 ### Scrolling capture
 
 Drag around the part of a window that scrolls (a web page, a chat, a long document), then scroll it
-down with the mouse wheel or trackpad. Snapshot watches the area, finds how far the content moved
+down with the mouse wheel or trackpad. NexaShot watches the area, finds how far the content moved
 each time and joins the pieces into one tall image. A sticky header or footer appears once, at the
 top or bottom. Click **Done** on the bar under the area when you reach the end (or **Cancel** / Esc).
 If you scroll too fast the bar says so; scroll back up a little and carry on.
 
 ### Grab Text
 
-Drag around any text on screen. Snapshot reads it **on your computer** (Apple's Vision framework on
+Drag around any text on screen. NexaShot reads it **on your computer** (Apple's Vision framework on
 macOS 13+, the OCR engine built into Windows 10/11), copies it to the clipboard and shows it so you
 can edit and copy it again. **Grab Text** in the editor reads the text in an open capture.
 
@@ -67,13 +67,13 @@ In the editor: `V` move · `G` selection · `A` arrow · `L` line · `R` shape �
 
 ## Where captures are saved
 
-`Pictures/Snapshot`: `~/Pictures/Snapshot` on macOS, your Pictures folder on Windows (inside OneDrive
+`Pictures/NexaShot`: `~/Pictures/NexaShot` on macOS, your Pictures folder on Windows (inside OneDrive
 if Pictures is backed up there). **Save** in the editor writes an extra copy wherever you choose.
 
 To keep the Library in the cloud, open **Settings → Library location** and pick a folder inside Google Drive,
-OneDrive, Dropbox, iCloud Drive or another synced folder (Snapshot lists the ones it finds). You can move your
+OneDrive, Dropbox, iCloud Drive or another synced folder (NexaShot lists the ones it finds). You can move your
 existing captures there at the same time. The provider's desktop app does the uploading. The setting is kept in
-`settings.json` in Snapshot's app data folder.
+`settings.json` in NexaShot's app data folder.
 
 Builds go to `release/unpacked.noindex/` (Spotlight skips it); the installers are moved up into `release/`.
 
@@ -82,8 +82,8 @@ Builds go to `release/unpacked.noindex/` (Spotlight skips it); the installers ar
 ```bash
 npm install
 npm run desktop    # build and launch the app
-npm run dist:mac   # release/Snapshot-<version>-{arm64,x64}.dmg + .zip
-npm run dist:win   # release/Snapshot-Setup-<version>-x64.exe + Portable .exe
+npm run dist:mac   # release/NexaShot-<version>-{arm64,x64}.dmg + .zip
+npm run dist:win   # release/NexaShot-Setup-<version>-x64.exe + Portable .exe
 npm run dist:all   # both (Windows installers cross-build on a Mac)
 ```
 

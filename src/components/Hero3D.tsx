@@ -87,7 +87,7 @@ export default function Hero3D({ scroll }: { scroll: number }) {
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
     } catch (err) {
-      console.warn("Snapshot: WebGL unavailable, using static hero", err);
+      console.warn("NexaShot: WebGL unavailable, using static hero", err);
       setWebgl(false);
       return;
     }

@@ -42,7 +42,7 @@ export default function Library({ platform, onOpenCapture, onNewCapture, onCaptu
       if (Array.isArray(list)) { setCaptures(list); setListError(null); }
       else setListError(list.error);
     } catch (err) {
-      console.error("Snapshot: failed to list library", err);
+      console.error("NexaShot: failed to list library", err);
       setListError(String(err));
     } finally {
       setLoading(false);
@@ -54,7 +54,7 @@ export default function Library({ platform, onOpenCapture, onNewCapture, onCaptu
     const onChange = () => { void refresh(); };
     window.addEventListener("snapshot:library-changed", onChange);
     // Pick up captures synced from another device, or a cloud folder that
-    // wasn't ready yet, when Snapshot comes back to the front.
+    // wasn't ready yet, when NexaShot comes back to the front.
     window.addEventListener("focus", onChange);
     return () => {
       window.removeEventListener("snapshot:library-changed", onChange);
@@ -107,7 +107,7 @@ export default function Library({ platform, onOpenCapture, onNewCapture, onCaptu
 
   return (
     <div className="app-window library-screen">
-      <WindowChrome platform={platform} title="Snapshot — Library" />
+      <WindowChrome platform={platform} title="NexaShot — Library" />
 
       <header className="library-header">
         <div className="library-actions">
@@ -142,7 +142,7 @@ export default function Library({ platform, onOpenCapture, onNewCapture, onCaptu
           {listError && captures.length === 0 ? (
             <div className="empty-state">
               <Icon.layers size={48} />
-              <h3>Snapshot can't open your Library folder</h3>
+              <h3>NexaShot can't open your Library folder</h3>
               <p>{dir ?? "The folder"} isn't available right now. If it's in iCloud, OneDrive or Google Drive, check that the app is signed in and syncing.</p>
               <div className="empty-actions">
                 <button className="primary-btn lg" onClick={() => void refresh()}><Icon.refresh size={18} /> Try again</button>

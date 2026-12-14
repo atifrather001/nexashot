@@ -25,10 +25,10 @@ export function useFavorites() {
 
 // Collections: captures grouped by how they were taken (from the file name).
 export const COLLECTIONS = [
-  { id: "region", label: "Region captures", match: /^Snapshot Region /i },
-  { id: "scrolling", label: "Scrolling captures", match: /^Snapshot Scrolling /i },
-  { id: "fullscreen", label: "Full screen", match: /^Snapshot Fullscreen /i },
-  { id: "window", label: "Windows", match: /^Snapshot Window /i },
+  { id: "region", label: "Region captures", match: /^(?:NexaShot|Snapshot) Region /i },
+  { id: "scrolling", label: "Scrolling captures", match: /^(?:NexaShot|Snapshot) Scrolling /i },
+  { id: "fullscreen", label: "Full screen", match: /^(?:NexaShot|Snapshot) Fullscreen /i },
+  { id: "window", label: "Windows", match: /^(?:NexaShot|Snapshot) Window /i },
   { id: "other", label: "Other images", match: /./ },
 ];
 

@@ -1,11 +1,11 @@
-// Snapshot by NexaSecure Cloud and AI — Electron main process (macOS + Windows).
+// NexaShot by NexaSecure Cloud and AI — Electron main process (macOS + Windows).
 const { app, BrowserWindow, ipcMain, desktopCapturer, dialog, clipboard, ClipboardItem, nativeImage, shell, screen, systemPreferences, Tray, Menu, globalShortcut } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 
 // --- Region selection ------------------------------------------------------
-// Flow: hide Snapshot, freeze-frame the display under the cursor, show a
+// Flow: hide NexaShot, freeze-frame the display under the cursor, show a
 // full-screen overlay painted with that frame, let the user drag a rectangle,
 // then crop the frozen frame in the main process and hand back a PNG.
 let regionWindow = null;
@@ -45,7 +45,7 @@ function finishRegion(result) {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// opts.hint: text shown on the overlay. opts.keepHidden: leave Snapshot hidden
+// opts.hint: text shown on the overlay. opts.keepHidden: leave NexaShot hidden
 // after a successful selection (scrolling capture carries on without it).
 async function startRegionCapture(opts = {}) {
   if (regionPending) finishRegion({ ok: false, canceled: true });
@@ -156,7 +156,7 @@ function createWindow() {
     minHeight: 680,
     show: false,
     backgroundColor: "#f4f6f8",
-    title: "Snapshot",
+    title: "NexaShot",
     // Platform chrome: inset traffic lights on macOS, our own caption buttons on Windows.
     titleBarStyle: isMac ? "hiddenInset" : "hidden",
     trafficLightPosition: isMac ? { x: 14, y: 16 } : undefined,
@@ -192,7 +192,7 @@ function showMainWindow() {
 async function captureRegionFromBackground() {
   const result = await startRegionCapture();
   if (result.ok && result.dataUrl) {
-    const saved = await saveToLibrary(result.dataUrl, `Snapshot Region ${timestamp()}.png`);
+    const saved = await saveToLibrary(result.dataUrl, `NexaShot Region ${timestamp()}.png`);
     showMainWindow();
     const send = () => mainWindow.webContents.send("capture:result", { dataUrl: result.dataUrl, name: path.basename(saved.filePath || "Region Capture.png"), copied: !!saved.copied });
     if (mainWindow.webContents.isLoading()) mainWindow.webContents.once("did-finish-load", send); else send();
@@ -200,8 +200,8 @@ async function captureRegionFromBackground() {
     showMainWindow();
     const { response } = await dialog.showMessageBox(mainWindow, {
       type: "warning",
-      message: "Snapshot needs Screen Recording permission",
-      detail: "Turn on Snapshot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Snapshot.",
+      message: "NexaShot needs Screen Recording permission",
+      detail: "Turn on NexaShot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen NexaShot.",
       buttons: ["Open System Settings", "Cancel"],
     });
     if (response === 0) shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
@@ -225,7 +225,7 @@ function showAbout() {
   if (aboutWindow && !aboutWindow.isDestroyed()) { aboutWindow.show(); aboutWindow.focus(); return; }
   aboutWindow = new BrowserWindow({
     width: 480, height: 650, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
-    show: false, title: "About Snapshot", backgroundColor: "#0E131B",
+    show: false, title: "About NexaShot", backgroundColor: "#0E131B",
     titleBarStyle: isMac ? "hiddenInset" : "default",
     trafficLightPosition: isMac ? { x: 14, y: 14 } : undefined,
     autoHideMenuBar: true,
@@ -239,7 +239,7 @@ function showAbout() {
 }
 
 ipcMain.handle("about:info", () => ({
-  name: "Snapshot",
+  name: "NexaShot",
   version: app.getVersion(),
   electron: process.versions.electron,
   chrome: process.versions.chrome,
@@ -268,7 +268,7 @@ ipcMain.on("about:close", () => aboutWindow?.close());
 ipcMain.on("about:show", () => showAbout());
 
 // --- Global capture shortcuts ---------------------------------------------------
-// Work system-wide, even when Snapshot is hidden in the menu bar / tray.
+// Work system-wide, even when NexaShot is hidden in the menu bar / tray.
 // Defaults avoid the keys other capture apps use (Control+Shift+C and
 // Shift+Command+O on Mac, Print Screen on Windows) so
 // both apps can run side by side.
@@ -365,7 +365,7 @@ function shortcutProblem(action, accel) {
   const reserved = Object.entries(RESERVED_SHORTCUTS).find(([k]) => normAccel(k) === n);
   if (reserved) return `Already used by ${reserved[1]}.`;
   const dup = Object.entries(shortcuts).find(([k, v]) => k !== action && v && normAccel(v) === n);
-  if (dup) return `Already used for ${SHORTCUT_ACTIONS[dup[0]].label} in Snapshot.`;
+  if (dup) return `Already used for ${SHORTCUT_ACTIONS[dup[0]].label} in NexaShot.`;
   return null;
 }
 
@@ -403,10 +403,10 @@ async function captureScreenFromBackground() {
   let image = null;
   try { image = await grabDisplay(display); } catch { image = null; }
   if (!image) { if (hadMain) showMainWindow(); return askPermission(); }
-  await openCaptured(image.toDataURL(), `Snapshot Fullscreen ${timestamp()}.png`);
+  await openCaptured(image.toDataURL(), `NexaShot Fullscreen ${timestamp()}.png`);
 }
 
-// Front window from anywhere: the topmost window that isn't Snapshot's.
+// Front window from anywhere: the topmost window that isn't NexaShot's.
 async function captureWindowFromBackground() {
   if (screenPermission() === "denied" || screenPermission() === "restricted") return askPermission();
   const hadMain = Boolean(mainWindow && mainWindow.isVisible());
@@ -419,7 +419,7 @@ async function captureWindowFromBackground() {
   const own = ownSourceIds();
   const win = sources.find((s) => !own.has(s.id) && !s.thumbnail.isEmpty() && s.name);
   if (!win) { if (hadMain) showMainWindow(); return askPermission(); }
-  await openCaptured(win.thumbnail.toDataURL(), `Snapshot Window ${timestamp()}.png`);
+  await openCaptured(win.thumbnail.toDataURL(), `NexaShot Window ${timestamp()}.png`);
 }
 
 async function openCaptured(dataUrl, name) {
@@ -433,8 +433,8 @@ async function askPermission() {
   showMainWindow();
   const { response } = await dialog.showMessageBox(mainWindow, {
     type: "warning",
-    message: "Snapshot needs Screen Recording permission",
-    detail: "Turn on Snapshot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Snapshot.",
+    message: "NexaShot needs Screen Recording permission",
+    detail: "Turn on NexaShot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen NexaShot.",
     buttons: ["Open System Settings", "Cancel"],
   });
   if (response === 0) shell.openExternal("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture");
@@ -448,11 +448,11 @@ function buildTrayMenu() {
     { label: "Scrolling Capture", accelerator: shortcuts.scrolling || undefined, click: () => { void captureScrollingFromBackground(); } },
     { label: "Grab Text", accelerator: shortcuts.grabText || undefined, click: () => { void grabTextFromBackground(); } },
     { type: "separator" },
-    { label: "Open Snapshot", click: showMainWindow },
+    { label: "Open NexaShot", click: showMainWindow },
     { label: "Open Captures Folder", click: async () => { const dir = await ensureLibraryDir(); shell.openPath(dir); } },
     { type: "separator" },
-    { label: "About Snapshot", click: showAbout },
-    { label: "Quit Snapshot", accelerator: "CommandOrControl+Q", click: () => { isQuitting = true; app.quit(); } },
+    { label: "About NexaShot", click: showAbout },
+    { label: "Quit NexaShot", accelerator: "CommandOrControl+Q", click: () => { isQuitting = true; app.quit(); } },
   ]);
 }
 
@@ -462,7 +462,7 @@ function createTray() {
     : nativeImage.createFromPath(path.join(__dirname, "assets", "tray-win.png")).resize({ width: 16, height: 16 });
   if (isMac) icon.setTemplateImage(true);
   tray = new Tray(icon);
-  tray.setToolTip("Snapshot");
+  tray.setToolTip("NexaShot");
   tray.setContextMenu(buildTrayMenu());
   // Windows: a left click on the tray icon opens the app; the menu is on right click.
   if (!isMac) tray.on("click", showMainWindow);
@@ -473,9 +473,9 @@ function buildAppMenu() {
     ...(isMac ? [{
       label: app.name,
       submenu: [
-        { label: "About Snapshot", click: showAbout }, { type: "separator" },
+        { label: "About NexaShot", click: showAbout }, { type: "separator" },
         { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" },
-        { label: "Quit Snapshot", accelerator: "Command+Q", click: () => { isQuitting = true; app.quit(); } },
+        { label: "Quit NexaShot", accelerator: "Command+Q", click: () => { isQuitting = true; app.quit(); } },
       ],
     }] : []),
     {
@@ -493,7 +493,7 @@ function buildAppMenu() {
     { role: "editMenu" },
     { role: "viewMenu" },
     { role: "windowMenu" },
-    ...(isMac ? [] : [{ label: "Help", submenu: [{ label: "About Snapshot", click: showAbout }] }]),
+    ...(isMac ? [] : [{ label: "Help", submenu: [{ label: "About NexaShot", click: showAbout }] }]),
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -538,7 +538,7 @@ app.on("window-all-closed", () => {});
 // --- Screen capture -------------------------------------------------------
 // Two-step grab: small thumbnails for the picker, then one full-resolution
 // frame for the source the user chose (23 native-size PNGs would stall IPC).
-// Snapshot's own windows must never be offered (or picked by All-in-One /
+// NexaShot's own windows must never be offered (or picked by All-in-One /
 // Window): grabbing them just captures the capture dialog. Recent Electron on
 // macOS also lists windows before screens, so screens are sorted back to the top.
 function ownSourceIds() {
@@ -579,7 +579,7 @@ ipcMain.handle("capture:grab", async (_event, sourceId) => {
   const fullWidth = Math.round(Math.max(...displays.map((d) => d.size.width * (d.scaleFactor || 1))));
   const fullHeight = Math.round(Math.max(...displays.map((d) => d.size.height * (d.scaleFactor || 1))));
 
-  // A full-screen grab must not include Snapshot's own window and dialog.
+  // A full-screen grab must not include NexaShot's own window and dialog.
   const hadMain = Boolean(isScreen && mainWindow && mainWindow.isVisible());
   if (hadMain) { mainWindow.hide(); await wait(300); }
   try {
@@ -609,7 +609,7 @@ ipcMain.handle("capture:region", () => startRegionCapture());
 // with the wheel or trackpad. A small toolbar window watches that area through
 // a live screen stream, matches each new frame against the last one to find how
 // far the content moved, and stitches the new rows onto one tall image.
-// Snapshot's own toolbar and outline are hidden from screen capture
+// NexaShot's own toolbar and outline are hidden from screen capture
 // (setContentProtection), so they never end up in the picture.
 let scrollSession = null; // { toolbar, border, resolve, rect, display }
 
@@ -715,7 +715,7 @@ ipcMain.handle("capture:scrolling", async () => {
 
 async function captureScrollingFromBackground() {
   const result = await startScrollingCapture();
-  if (result.ok && result.dataUrl) return openCaptured(result.dataUrl, `Snapshot Scrolling ${timestamp()}.png`);
+  if (result.ok && result.dataUrl) return openCaptured(result.dataUrl, `NexaShot Scrolling ${timestamp()}.png`);
   if (result.error === "permission") return askPermission();
   if (result.error && result.error !== "no-image") {
     showMainWindow();
@@ -804,7 +804,7 @@ async function grabTextFromBackground() {
 ipcMain.handle("file:savePng", async (_event, { dataUrl, suggestedName }) => {
   const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
     title: "Save Capture",
-    defaultPath: suggestedName || "Snapshot Capture.png",
+    defaultPath: suggestedName || "NexaShot Capture.png",
     filters: [{ name: "PNG Image", extensions: ["png"] }],
   });
   if (canceled || !filePath) return { saved: false };
@@ -827,7 +827,7 @@ async function writeImageToClipboard(dataUrl) {
 
 ipcMain.handle("clipboard:writeImage", async (_event, dataUrl) => {
   try { return { copied: await writeImageToClipboard(dataUrl) }; }
-  catch (err) { console.error("Snapshot: copy image failed", err); return { copied: false, error: String(err) }; }
+  catch (err) { console.error("NexaShot: copy image failed", err); return { copied: false, error: String(err) }; }
 });
 
 ipcMain.handle("shell:reveal", async (_event, target) => {
@@ -843,11 +843,22 @@ ipcMain.handle("app:platform", () => ({
 
 // --- Library: auto-save captures --------------------------------------------
 
+// NexaShot was called Snapshot before 1.9.0. Inside a parent folder, keep
+// using an existing "Snapshot" folder so earlier captures stay in the Library;
+// otherwise the folder is "NexaShot".
+function libraryFolderIn(parent) {
+  const fs = require("fs");
+  const legacy = path.join(parent, "Snapshot");
+  const current = path.join(parent, "NexaShot");
+  try { if (!fs.existsSync(current) && fs.statSync(legacy).isDirectory()) return legacy; } catch { /* no legacy folder */ }
+  return current;
+}
+
 function defaultLibraryDir() {
   // The system's Pictures folder: ~/Pictures on macOS, and on Windows the
   // user's Pictures library, which follows OneDrive if Pictures is backed up there.
-  try { return path.join(app.getPath("pictures"), "Snapshot"); } catch { /* fall through */ }
-  return path.join(os.homedir(), "Pictures", "Snapshot");
+  try { return libraryFolderIn(app.getPath("pictures")); } catch { /* fall through */ }
+  return libraryFolderIn(path.join(os.homedir(), "Pictures"));
 }
 
 // Where the Library lives can be changed in Settings (for example a folder
@@ -878,7 +889,7 @@ function cloudFolders() {
   const add = (service, dir) => {
     if (!dir) return;
     try { if (!require("fs").statSync(dir).isDirectory()) return; } catch { return; }
-    if (!found.some((f) => f.root === dir)) found.push({ service, root: dir, dir: path.join(dir, "Snapshot") });
+    if (!found.some((f) => f.root === dir)) found.push({ service, root: dir, dir: libraryFolderIn(dir) });
   };
   const ls = (dir) => { try { return require("fs").readdirSync(dir); } catch { return []; } };
   if (isMac) {
@@ -944,7 +955,7 @@ ipcMain.handle("library:location", () => libraryLocation());
 ipcMain.handle("library:chooseFolder", async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
   const r = await dialog.showOpenDialog(win, {
-    title: "Choose where Snapshot keeps your captures",
+    title: "Choose where NexaShot keeps your captures",
     buttonLabel: "Use This Folder",
     defaultPath: getLibraryDir(),
     properties: ["openDirectory", "createDirectory", "promptToCreate"],
@@ -961,7 +972,7 @@ ipcMain.handle("library:setLocation", async (_event, { dir, move }) => {
     await fs.writeFile(probe, "ok");
     await fs.unlink(probe);
   } catch (err) {
-    return { ok: false, error: `Snapshot can't save to that folder: ${err.message || err}`, location: await libraryLocation() };
+    return { ok: false, error: `NexaShot can't save to that folder: ${err.message || err}`, location: await libraryLocation() };
   }
   let result = { moved: 0, failed: 0 };
   if (move && path.resolve(old) !== target) result = await moveCaptures(old, target);
@@ -1010,7 +1021,7 @@ ipcMain.handle("library:list", async () => {
   for (let attempt = 0; ; attempt++) {
     try { return await listLibrary(); }
     catch (err) {
-      if (attempt >= 3) { console.error("Snapshot: library list failed", err); return { error: String(err.message || err), dir: getLibraryDir() }; }
+      if (attempt >= 3) { console.error("NexaShot: library list failed", err); return { error: String(err.message || err), dir: getLibraryDir() }; }
       await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
     }
   }
@@ -1025,7 +1036,7 @@ const copyAfterCapture = () => loadSettings().copyAfterCapture !== false;
 async function copyCapture(dataUrl) {
   if (!copyAfterCapture()) return false;
   try { return await writeImageToClipboard(dataUrl); }
-  catch (err) { console.error("Snapshot: copy after capture failed", err); return false; }
+  catch (err) { console.error("NexaShot: copy after capture failed", err); return false; }
 }
 ipcMain.handle("settings:copyAfterCapture", () => copyAfterCapture());
 ipcMain.handle("settings:setCopyAfterCapture", async (_event, on) => { await saveSettings({ copyAfterCapture: !!on }); return copyAfterCapture(); });
@@ -1033,7 +1044,7 @@ ipcMain.handle("settings:setCopyAfterCapture", async (_event, on) => { await sav
 async function saveToLibrary(dataUrl, name) {
   try {
     const dir = await ensureLibraryDir();
-    const fileName = name || `Snapshot Capture ${timestamp()}.png`;
+    const fileName = name || `NexaShot Capture ${timestamp()}.png`;
     const filePath = path.join(dir, fileName);
     const base64 = String(dataUrl).replace(/^data:image\/\w+;base64,/, "");
     await fs.writeFile(filePath, Buffer.from(base64, "base64"));

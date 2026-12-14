@@ -1,4 +1,4 @@
-// Snapshot scrolling capture: works out how far the content moved between two
+// NexaShot scrolling capture: works out how far the content moved between two
 // frames of the same screen area and which rows of each frame to keep.
 // It only does the maths; the caller copies rows (scrollCapture.html draws them
 // onto a canvas, scripts/stitch-test.cjs checks them against known images).

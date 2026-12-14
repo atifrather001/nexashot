@@ -1,4 +1,4 @@
-# Snapshot text grab helper (Windows): reads text from a PNG with the OCR engine
+# NexaShot text grab helper (Windows): reads text from a PNG with the OCR engine
 # built into Windows 10/11 (Windows.Media.Ocr), on the device, and prints JSON.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File win-ocr.ps1 -Path <image.png>
 param([Parameter(Mandatory = $true)][string]$Path)

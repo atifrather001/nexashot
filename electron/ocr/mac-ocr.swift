@@ -1,4 +1,4 @@
-// Snapshot text grab helper (macOS): reads text from a PNG with Apple's Vision
+// NexaShot text grab helper (macOS): reads text from a PNG with Apple's Vision
 // framework, on the device, and prints it as JSON on stdout.
 //   snapshot-ocr <image.png>
 //   → {"ok":true,"text":"...","lines":[{"text":"...","x":0.1,"y":0.2,"w":0.3,"h":0.04}]}

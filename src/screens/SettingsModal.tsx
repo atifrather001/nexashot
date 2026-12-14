@@ -100,7 +100,7 @@ export default function SettingsModal({ open, onClose }: Props) {
         <header className="modal-head">
           <div>
             <h2>Settings</h2>
-            <p>Where captures are saved, and the shortcuts that work even when Snapshot is in the background.</p>
+            <p>Where captures are saved, and the shortcuts that work even when NexaShot is in the background.</p>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon.close size={18} /></button>
         </header>
@@ -141,13 +141,13 @@ export default function SettingsModal({ open, onClose }: Props) {
             </div>
           )}
           <p className="settings-note">
-            Running another capture app too? The usual capture keys ({isMac ? "⌃ ⇧ C, ⇧ ⌘ O" : "Print Screen"}) are left alone, and Snapshot won't let you pick them.
+            Running another capture app too? The usual capture keys ({isMac ? "⌃ ⇧ C, ⇧ ⌘ O" : "Print Screen"}) are left alone, and NexaShot won't let you pick them.
             {isMac ? "macOS screenshot keys (⌘ ⇧ 3, 4 and 5) are protected as well." : "Windows screenshot keys (Win+Shift+S, Print Screen) are protected as well."}
           </p>
         </div>
 
         <footer className="modal-foot">
-          {window.snapshot?.showAbout && <button className="ghost-btn" onClick={() => window.snapshot?.showAbout?.()}>About Snapshot</button>}
+          {window.snapshot?.showAbout && <button className="ghost-btn" onClick={() => window.snapshot?.showAbout?.()}>About NexaShot</button>}
           {api && <button className="ghost-btn" onClick={() => { void api.reset().then((s) => { setState(s); setMessages({}); }); }}>Reset all to defaults</button>}
           <button className="primary-btn" onClick={onClose}>Done</button>
         </footer>

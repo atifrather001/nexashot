@@ -62,7 +62,7 @@ export default function App() {
 
   const loadSample = useCallback(async () => {
     const url = makeSampleCapture();
-    setDoc({ name: "Snapshot Sample Capture.png", width: 1600, height: 1000, image: url, objects: [] });
+    setDoc({ name: "NexaShot Sample Capture.png", width: 1600, height: 1000, image: url, objects: [] });
     setDocSeq((n) => n + 1);
     setCaptureOpen(false);
     setScreen("editor");

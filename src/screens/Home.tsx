@@ -84,7 +84,7 @@ export default function Home({ platform, onCapture, onOpenEditor, onOpenLibrary,
 
   return (
     <div className="app-window home">
-      <WindowChrome platform={platform} title="Snapshot" />
+      <WindowChrome platform={platform} title="NexaShot" />
 
       <div className="home-shell">
         <NavRail className="home-rail" active="home" onNavigate={onNavigate} onOpenSettings={onOpenSettings} />
@@ -92,7 +92,7 @@ export default function Home({ platform, onCapture, onOpenEditor, onOpenLibrary,
         <main className="home-main">
           <header className="home-top">
             <div className="top-brand">
-              <span className="wordmark">Snapshot</span>
+              <span className="wordmark">NexaShot</span>
               <span className="version-pill">by NexaSecure</span>
             </div>
             <CaptureBar onCapture={onCapture} />
@@ -110,7 +110,7 @@ export default function Home({ platform, onCapture, onOpenEditor, onOpenLibrary,
             <section className="hero" ref={heroRef} style={{ ["--p" as string]: progress }}>
               <div className="hero-sticky">
                 <div className="hero-copy">
-                  <span className="eyebrow"><Icon.sparkle size={14} /> Snapshot by NexaSecure · built for macOS & Windows</span>
+                  <span className="eyebrow"><Icon.sparkle size={14} /> NexaShot by NexaSecure · built for macOS & Windows</span>
                   <h1>Capture it.<br />Perfect it.<br /><span className="accent">Share it.</span></h1>
                   <p className="lede">
                     The screen capture and annotation workspace. Grab anything on screen,
@@ -250,7 +250,7 @@ export default function Home({ platform, onCapture, onOpenEditor, onOpenLibrary,
                 </div>
                 <h2>One codebase. Both desktops.</h2>
                 <p>
-                  Snapshot looks at home on both: inset traffic lights on macOS, caption buttons
+                  NexaShot looks at home on both: inset traffic lights on macOS, caption buttons
                   on Windows. It installs from a <code>.dmg</code> or an <code>.exe</code>.
                 </p>
                 <div className="platform-tags">
@@ -267,7 +267,7 @@ export default function Home({ platform, onCapture, onOpenEditor, onOpenLibrary,
             </section>
 
             <footer className="home-foot">
-              <span className="foot-brand">Snapshot</span>
+              <span className="foot-brand">NexaShot</span>
               <span>An app by NexaSecure Cloud and AI. Everything stays on your computer.</span>
             </footer>
           </div>

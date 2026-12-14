@@ -84,7 +84,7 @@ export default function CaptureModal({ open, mode, onClose, onPicked, onSample, 
       }
       // Auto-save to library, and open it under the same file name.
       const ts = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
-      const fileName = `Snapshot ${source.kind === "screen" ? "Fullscreen" : "Window"} ${ts}.png`;
+      const fileName = `NexaShot ${source.kind === "screen" ? "Fullscreen" : "Window"} ${ts}.png`;
       const saved = window.snapshot.librarySave ? await window.snapshot.librarySave({ dataUrl: grabbed.thumbnail, name: fileName }) : null;
       onPicked(grabbed.thumbnail, fileName, !!saved?.copied);
     } catch (err) {
@@ -104,14 +104,14 @@ export default function CaptureModal({ open, mode, onClose, onPicked, onSample, 
       const result = await window.snapshot.captureRegion();
       if (result.ok && result.dataUrl) {
         const ts = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
-        const fileName = `Snapshot Region ${ts}.png`;
+        const fileName = `NexaShot Region ${ts}.png`;
         const saved = await window.snapshot.librarySave({ dataUrl: result.dataUrl, name: fileName });
         onPicked(result.dataUrl, fileName, !!saved?.copied);
         return;
       }
       if (result.error === "permission") {
         setNeedsPermission(true);
-        setNote("Snapshot needs Screen Recording permission to capture. Turn it on for Snapshot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Snapshot.");
+        setNote("NexaShot needs Screen Recording permission to capture. Turn it on for NexaShot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen NexaShot.");
       } else if (result.error === "no-image") {
         setNote("The screen returned no image. Try again, or use the sample capture.");
       } else {
@@ -125,7 +125,7 @@ export default function CaptureModal({ open, mode, onClose, onPicked, onSample, 
     }
   };
 
-  // Scrolling: drag around the part that scrolls, then scroll it; Snapshot
+  // Scrolling: drag around the part that scrolls, then scroll it; NexaShot
   // stitches the frames into one tall image.
   const pickScrolling = async () => {
     if (!window.snapshot) return;
@@ -137,14 +137,14 @@ export default function CaptureModal({ open, mode, onClose, onPicked, onSample, 
       const result = await window.snapshot.captureScrolling();
       if (result.ok && result.dataUrl) {
         const ts = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
-        const fileName = `Snapshot Scrolling ${ts}.png`;
+        const fileName = `NexaShot Scrolling ${ts}.png`;
         const saved = await window.snapshot.librarySave({ dataUrl: result.dataUrl, name: fileName });
         onPicked(result.dataUrl, fileName, !!saved?.copied);
         return;
       }
       if (result.error === "permission") {
         setNeedsPermission(true);
-        setNote("Snapshot needs Screen Recording permission to capture. Turn it on for Snapshot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Snapshot.");
+        setNote("NexaShot needs Screen Recording permission to capture. Turn it on for NexaShot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen NexaShot.");
       } else if (result.error === "no-image") {
         setNote("The screen returned no image. Try again.");
       } else if (result.error) {
@@ -172,7 +172,7 @@ export default function CaptureModal({ open, mode, onClose, onPicked, onSample, 
       if (result.canceled && !result.error) { closeIfDirect(); return; }
       if (result.error === "permission") {
         setNeedsPermission(true);
-        setNote("Snapshot needs Screen Recording permission to read the screen. Turn it on for Snapshot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Snapshot.");
+        setNote("NexaShot needs Screen Recording permission to read the screen. Turn it on for NexaShot in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen NexaShot.");
         return;
       }
       onText(result);
@@ -256,13 +256,13 @@ export default function CaptureModal({ open, mode, onClose, onPicked, onSample, 
               {picking === "scrolling" ? (
                 <>
                   <h3>Scrolling capture</h3>
-                  <p>Drag around the part of the window that scrolls, then scroll it down with the mouse wheel or trackpad. Snapshot joins it into one tall image. Click Done on the bar when you reach the end, or press Esc to cancel.</p>
+                  <p>Drag around the part of the window that scrolls, then scroll it down with the mouse wheel or trackpad. NexaShot joins it into one tall image. Click Done on the bar when you reach the end, or press Esc to cancel.</p>
                   <div className="region-shortcut">Drag, then scroll down slowly</div>
                 </>
               ) : picking === "text" ? (
                 <>
                   <h3>Grab Text</h3>
-                  <p>Drag around the text you want. Snapshot reads it on this device and copies it to the clipboard. Press Esc to cancel.</p>
+                  <p>Drag around the text you want. NexaShot reads it on this device and copies it to the clipboard. Press Esc to cancel.</p>
                   <div className="region-shortcut">Drag around the text</div>
                 </>
               ) : (
