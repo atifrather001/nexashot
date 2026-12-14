@@ -12,7 +12,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: unknown) {
-    console.warn(`Snapshot: ${this.props.label ?? "component"} failed`, error);
+    console.warn(`NexaShot: ${this.props.label ?? "component"} failed`, error);
   }
 
   render() {

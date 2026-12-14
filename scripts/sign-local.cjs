@@ -1,4 +1,4 @@
-// electron-builder afterPack hook (macOS): sign Snapshot.app with the stable
+// electron-builder afterPack hook (macOS): sign NexaShot.app with the stable
 // local "Snapshot Local Signing" certificate when it is in the keychain.
 //
 // Why: ad-hoc signatures change on every build, so macOS treats each update as

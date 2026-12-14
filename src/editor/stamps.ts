@@ -1,4 +1,4 @@
-// Snapshot stamp library. Original artwork, drawn as small SVGs.
+// NexaShot stamp library. Original artwork, drawn as small SVGs.
 // `{c}` in a stamp's markup is replaced with the annotation's colour, so
 // numbers, arrows and some labels follow the colour picked in Quick Styles.
 

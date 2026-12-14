@@ -41,7 +41,7 @@ export default function TextResultModal({ result, busy, onClose, onAgain }: Prop
             <h2>Grabbed text</h2>
             <p>
               {busy ? "Reading text…"
-                : result?.error ? "Snapshot couldn't read text from that area."
+                : result?.error ? "NexaShot couldn't read text from that area."
                 : empty ? "No text was found in that area."
                 : copied ? `Copied to the clipboard · ${lineCount} line${lineCount === 1 ? "" : "s"} · read on this device` : "Edit the text, then copy it."}
             </p>

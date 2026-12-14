@@ -71,7 +71,7 @@ export default function EditorScreen({ doc, platform, onExit, onNewCapture, onCa
 
   const selected = state.doc.objects.find((o) => o.id === state.selectedId) ?? null;
 
-  // Snapshot opens captures "fit to window"; recompute on resize.
+  // NexaShot opens captures "fit to window"; recompute on resize.
   useEffect(() => {
     const el = canvasArea.current;
     if (!el) return;
@@ -202,7 +202,7 @@ export default function EditorScreen({ doc, platform, onExit, onNewCapture, onCa
     if (selected) dispatch({ type: "update", id: selected.id, patch });
   }, [selected]);
 
-  // Keyboard shortcuts — mirrors Snapshot's single-letter tool keys.
+  // Keyboard shortcuts — mirrors NexaShot's single-letter tool keys.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const meta = e.metaKey || e.ctrlKey;
@@ -293,7 +293,7 @@ export default function EditorScreen({ doc, platform, onExit, onNewCapture, onCa
 
   return (
     <div className={`app-window editor${panKey ? " panning" : ""}`} data-past={state.past.length} data-future={state.future.length} data-objects={state.doc.objects.length} data-tool={state.tool}>
-      <WindowChrome platform={platform} title={`${state.doc.name} — Snapshot`} />
+      <WindowChrome platform={platform} title={`${state.doc.name} — NexaShot`} />
 
       <header className="editor-toolbar">
         <button className="tb tb-back" onClick={onExit} title="Back to Library">
@@ -329,7 +329,10 @@ export default function EditorScreen({ doc, platform, onExit, onNewCapture, onCa
             <Icon.text size={17} /><span className="tb-text">Image Text</span>
           </button>
         )}
-        <button className="tb" onClick={onOpenSettings} title="Settings, shortcuts and About"><Icon.sliders size={17} /><span className="tb-text">Settings</span></button>
+        <button className="tb" onClick={onOpenSettings} title="Settings and shortcuts"><Icon.sliders size={17} /><span className="tb-text">Settings</span></button>
+        {window.snapshot?.showAbout && (
+          <button className="tb" onClick={() => window.snapshot?.showAbout?.()} title="About NexaShot"><Icon.info size={17} /><span className="tb-text">About</span></button>
+        )}
         <button className="tb" onClick={() => { void copy(); }} disabled={busy} title={`Copy All (${mod}C)`}><Icon.copy size={17} /><span className="tb-text">Copy</span></button>
         <button className="tb tb-save" onClick={() => { void save(); }} disabled={busy} title={`Save As (${mod}S)`}><Icon.save size={17} /><span className="tb-text">Save</span></button>
         <div className="share-wrap">

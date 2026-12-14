@@ -16,7 +16,7 @@ export default function LibraryLocation() {
   const propose = (dir: string | null, label: string) => {
     setMsg(null);
     const target = dir ?? loc.defaultDir;
-    if (target === loc.dir) { setMsg({ kind: "ok", text: "Snapshot already saves there." }); return; }
+    if (target === loc.dir) { setMsg({ kind: "ok", text: "NexaShot already saves there." }); return; }
     setPending({ dir, label });
   };
   const choose = async () => {
@@ -53,7 +53,7 @@ export default function LibraryLocation() {
       </div>
       <div className="libloc-options">
         {loc.cloud.map((c) => (
-          <button key={c.root} className="ghost-btn sm" disabled={busy} onClick={() => propose(c.dir, `${c.service} › Snapshot`)} title={c.dir}>Use {c.service}</button>
+          <button key={c.root} className="ghost-btn sm" disabled={busy} onClick={() => propose(c.dir, `${c.service} › NexaShot`)} title={c.dir}>Use {c.service}</button>
         ))}
         <button className="ghost-btn sm" disabled={busy} onClick={() => { void choose(); }}>Choose folder…</button>
         {!loc.isDefault && <button className="ghost-btn sm" disabled={busy} onClick={() => propose(null, "the default folder")}>Use default</button>}

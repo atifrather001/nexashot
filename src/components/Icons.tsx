@@ -158,6 +158,9 @@ export const Icon = {
   keyboard: (p: P) => (
     <svg {...base(p.size)} {...p}><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9" /></svg>
   ),
+  info: (p: P) => (
+    <svg {...base(p.size)} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 7.6v.2" /></svg>
+  ),
   sliders: (p: P) => (
     <svg {...base(p.size)} {...p}><path d="M4 8h10M18 8h2M4 16h4M12 16h8" /><circle cx="16" cy="8" r="2.2" /><circle cx="10" cy="16" r="2.2" /></svg>
   ),

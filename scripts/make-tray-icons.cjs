@@ -1,4 +1,4 @@
-// Generates Snapshot's tray icons: macOS template images (black + alpha, 1x/2x)
+// Generates NexaShot's tray icons: macOS template images (black + alpha, 1x/2x)
 // and a colored Windows variant. No dependencies: run `node scripts/make-tray-icons.cjs`.
 //
 // Motif (from the app icon): a capture frame with three corner brackets, a photo

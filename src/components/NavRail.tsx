@@ -18,7 +18,7 @@ export default function NavRail({ active, onNavigate, onOpenSettings, className 
   return (
     <nav className={className} aria-label="Navigation">
       <div className="rail-brand">
-        <img className="brand-mark" src="./app-icon.png" alt="Snapshot" draggable={false} />
+        <img className="brand-mark" src="./app-icon.png" alt="NexaShot" draggable={false} />
       </div>
       {ITEMS.map((it) => (
         <button key={it.id} className={`nav-btn${active === it.id ? " active" : ""}`} onClick={() => onNavigate(it.id)} title={it.title} aria-current={active === it.id ? "page" : undefined}>

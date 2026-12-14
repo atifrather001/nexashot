@@ -1,5 +1,5 @@
-// Snapshot design tokens. The UI accent follows NexaSecureAI (olive); the
-// annotation palette is Snapshot's own.
+// NexaShot design tokens. The UI accent follows NexaSecureAI (olive); the
+// annotation palette is NexaShot's own.
 export const brand = {
   // Default colour for new arrows, callouts and text: a clear blue that reads
   // well on most screenshots.
