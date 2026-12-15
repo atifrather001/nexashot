@@ -77,6 +77,8 @@ export interface LibraryLocation {
   cloud: Array<{ service: string; root: string; dir: string }>;
 }
 
+export type ThemePref = "system" | "light" | "dark";
+
 export interface SnapshotBridge {
   showAbout?(): void;
   shortcuts?: {
@@ -103,6 +105,8 @@ export interface SnapshotBridge {
   libraryDir(): Promise<{ dir: string }>;
   libraryList(): Promise<Array<{ name: string; path: string; mtime: number; size: number }> | { error: string; dir: string }>;
   librarySave(p: { dataUrl: string; name?: string }): Promise<{ saved: boolean; filePath?: string; error?: string; copied?: boolean }>;
+  getTheme?(): Promise<ThemePref>;
+  setTheme?(theme: ThemePref): Promise<ThemePref>;
   getCopyAfterCapture?(): Promise<boolean>;
   setCopyAfterCapture?(on: boolean): Promise<boolean>;
   libraryOpenFolder(): Promise<{ opened: boolean; dir?: string }>;

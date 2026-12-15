@@ -12,6 +12,9 @@ import "@fontsource/noto-sans/400.css";
 import "@fontsource/noto-sans/500.css";
 import "@fontsource/noto-sans/600.css";
 import "./styles.css";
+import { initTheme } from "./theme/appearance";
+
+initTheme();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

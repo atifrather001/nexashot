@@ -1,7 +1,7 @@
 {
   "name": "nexasecure-snapshot",
   "private": true,
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "NexaShot: screen capture and markup for macOS and Windows, by NexaSecure Cloud and AI.",
   "author": "NexaSecure Cloud and AI",
   "repository": {
