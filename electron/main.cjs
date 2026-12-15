@@ -1,5 +1,5 @@
 // NexaShot by NexaSecure Cloud and AI — Electron main process (macOS + Windows).
-const { app, BrowserWindow, ipcMain, desktopCapturer, dialog, clipboard, ClipboardItem, nativeImage, shell, screen, systemPreferences, Tray, Menu, globalShortcut } = require("electron");
+const { app, BrowserWindow, ipcMain, desktopCapturer, dialog, clipboard, ClipboardItem, nativeImage, shell, screen, systemPreferences, Tray, Menu, globalShortcut, nativeTheme } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const os = require("node:os");
@@ -155,7 +155,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 680,
     show: false,
-    backgroundColor: "#f4f6f8",
+    backgroundColor: windowBackground(),
     title: "NexaShot",
     // Platform chrome: inset traffic lights on macOS, our own caption buttons on Windows.
     titleBarStyle: isMac ? "hiddenInset" : "hidden",
@@ -508,6 +508,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("second-instance", showMainWindow);
   app.whenReady().then(() => {
     if (process.platform === "win32") app.setAppUserModelId("com.nexasecure.snapshot");
+    applyTheme();
     buildAppMenu();
     createWindow();
     createTray();
@@ -1038,6 +1039,24 @@ async function copyCapture(dataUrl) {
   try { return await writeImageToClipboard(dataUrl); }
   catch (err) { console.error("NexaShot: copy after capture failed", err); return false; }
 }
+// Appearance: "system" (follow macOS / Windows), "light" or "dark". Setting
+// nativeTheme.themeSource also flips prefers-color-scheme in every window, so
+// the page follows it, and so do native menus and dialogs.
+const THEMES = ["system", "light", "dark"];
+const themePref = () => (THEMES.includes(loadSettings().theme) ? loadSettings().theme : "system");
+function windowBackground() { return nativeTheme.shouldUseDarkColors ? "#111418" : "#f4f6f8"; }
+function applyTheme() { nativeTheme.themeSource = themePref(); }
+nativeTheme.on("updated", () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(windowBackground());
+});
+ipcMain.handle("settings:theme", () => themePref());
+ipcMain.handle("settings:setTheme", async (_event, theme) => {
+  if (!THEMES.includes(theme)) return themePref();
+  await saveSettings({ theme });
+  applyTheme();
+  return themePref();
+});
+
 ipcMain.handle("settings:copyAfterCapture", () => copyAfterCapture());
 ipcMain.handle("settings:setCopyAfterCapture", async (_event, on) => { await saveSettings({ copyAfterCapture: !!on }); return copyAfterCapture(); });
 
