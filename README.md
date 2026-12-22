@@ -1,6 +1,8 @@
 # NexaShot
 
-Screen capture and markup for macOS and Windows, by **NexaSecure Cloud and AI**.
+A free, open source screenshot and screen capture app for macOS and Windows, by **NexaSecure Cloud and AI**.
+
+**[Download NexaShot](https://atifrather001.github.io/nexashot/)**
 
 ![NexaShot](docs/screens/home.png)
 
@@ -29,8 +31,9 @@ Get the installers from [Releases](../../releases):
 
 * **Windows**: the installer isn't code-signed yet, so SmartScreen shows "Windows protected your PC".
   Click **More info**, then **Run anyway**.
-* **Mac**: the app isn't notarized, so the first launch needs right-click → **Open**. The first capture
-  asks for Screen Recording permission; turn it on, then quit and reopen NexaShot.
+* **Mac** (macOS 13 or later): the app isn't notarized, so macOS blocks the first launch. Open
+  **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on macOS 13 and 14,
+  right-click the app → **Open** also works). The first capture asks for Screen Recording permission; turn it on, then quit and reopen NexaShot.
 
 ## Shortcuts
 
@@ -111,4 +114,6 @@ scripts/sign-local.cjs     local code signing for macOS builds
 Fonts: Montserrat, Barlow Condensed and Noto Sans (SIL Open Font License, via `@fontsource`).
 Built with Electron, React and three.js.
 
-© 2026 NexaSecure Cloud and AI.
+## License
+
+[MIT](LICENSE) © 2026 NexaSecure Cloud and AI. The bundled fonts keep their own SIL Open Font License.
