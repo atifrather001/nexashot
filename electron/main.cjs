@@ -1,8 +1,10 @@
 // NexaShot by NexaSecure Cloud and AI — Electron main process (macOS + Windows).
-const { app, BrowserWindow, ipcMain, desktopCapturer, dialog, clipboard, ClipboardItem, nativeImage, shell, screen, systemPreferences, Tray, Menu, globalShortcut, nativeTheme } = require("electron");
+const { app, BrowserWindow, ipcMain, desktopCapturer, dialog, clipboard, ClipboardItem, nativeImage, shell, screen, systemPreferences, Tray, Menu, globalShortcut, nativeTheme, net } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const os = require("node:os");
+const { createUpdater } = require("./updates.cjs");
+const { installerName } = require("./installers.cjs");
 
 // --- Region selection ------------------------------------------------------
 // Flow: hide NexaShot, freeze-frame the display under the cursor, show a
@@ -224,7 +226,8 @@ function osLabel() {
 function showAbout() {
   if (aboutWindow && !aboutWindow.isDestroyed()) { aboutWindow.show(); aboutWindow.focus(); return; }
   aboutWindow = new BrowserWindow({
-    width: 480, height: 650, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
+    width: 480, height: Math.min(740, screen.getPrimaryDisplay().workAreaSize.height), // scrolls on a short screen
+    resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
     show: false, title: "About NexaShot", backgroundColor: "#0E131B",
     titleBarStyle: isMac ? "hiddenInset" : "default",
     trafficLightPosition: isMac ? { x: 14, y: 14 } : undefined,
@@ -266,6 +269,41 @@ ipcMain.on("about:open", (_event, which) => {
 ipcMain.on("about:copy", (_event, text) => { Promise.resolve(clipboard.writeText(String(text || ""))).catch(() => {}); });
 ipcMain.on("about:close", () => aboutWindow?.close());
 ipcMain.on("about:show", () => showAbout());
+
+// --- Check for updates ----------------------------------------------------------
+// The work is in updates.cjs; the About window and Settings both show its state.
+const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_FILE); // set by the portable .exe
+const updater = createUpdater({
+  appName: "NexaShot",
+  version: app.getVersion(),
+  repoUrl: repoUrl.replace(/^git\+/, "").replace(/\.git$/, ""),
+  platform: process.platform,
+  portable: isPortable,
+  installerName: (version) => installerName(version, {
+    platform: process.platform,
+    // An Intel copy running on an Apple silicon Mac gets the Apple silicon build.
+    arch: isMac && app.runningUnderARM64Translation ? "arm64" : process.arch,
+    portable: isPortable,
+  }),
+  downloadsDir: () => app.getPath("downloads"),
+  fetch: (url, init) => net.fetch(url, init),
+  openPath: (file) => shell.openPath(file),
+  reveal: (file) => shell.showItemInFolder(file),
+  onState: (state) => {
+    for (const w of [mainWindow, aboutWindow]) if (w && !w.isDestroyed()) w.webContents.send("updates:state", state);
+  },
+});
+ipcMain.handle("updates:get", () => updater.state());
+ipcMain.on("updates:act", (_event, action) => {
+  if (action === "run") void updater.run();
+  else if (action === "cancel") updater.cancel();
+  else if (action === "quit") { isQuitting = true; app.quit(); }
+});
+// From the menus: show the About window, where the progress is, and start.
+function checkForUpdates() {
+  showAbout();
+  if (updater.state().status !== "ready") void updater.run();
+}
 
 // --- Global capture shortcuts ---------------------------------------------------
 // Work system-wide, even when NexaShot is hidden in the menu bar / tray.
@@ -451,6 +489,7 @@ function buildTrayMenu() {
     { label: "Open NexaShot", click: showMainWindow },
     { label: "Open Captures Folder", click: async () => { const dir = await ensureLibraryDir(); shell.openPath(dir); } },
     { type: "separator" },
+    { label: "Check for Updates…", click: checkForUpdates },
     { label: "About NexaShot", click: showAbout },
     { label: "Quit NexaShot", accelerator: "CommandOrControl+Q", click: () => { isQuitting = true; app.quit(); } },
   ]);
@@ -473,7 +512,8 @@ function buildAppMenu() {
     ...(isMac ? [{
       label: app.name,
       submenu: [
-        { label: "About NexaShot", click: showAbout }, { type: "separator" },
+        { label: "About NexaShot", click: showAbout },
+        { label: "Check for Updates…", click: checkForUpdates }, { type: "separator" },
         { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, { type: "separator" },
         { label: "Quit NexaShot", accelerator: "Command+Q", click: () => { isQuitting = true; app.quit(); } },
       ],
@@ -493,7 +533,7 @@ function buildAppMenu() {
     { role: "editMenu" },
     { role: "viewMenu" },
     { role: "windowMenu" },
-    ...(isMac ? [] : [{ label: "Help", submenu: [{ label: "About NexaShot", click: showAbout }] }]),
+    ...(isMac ? [] : [{ label: "Help", submenu: [{ label: "Check for Updates…", click: checkForUpdates }, { label: "About NexaShot", click: showAbout }] }]),
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

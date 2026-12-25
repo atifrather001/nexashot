@@ -1,7 +1,7 @@
 {
   "name": "nexasecure-snapshot",
   "private": true,
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "NexaShot: screen capture and markup for macOS and Windows, by NexaSecure Cloud and AI.",
   "author": "NexaSecure Cloud and AI",
   "license": "MIT",
@@ -24,7 +24,8 @@
     "dist:win": "npm run build && electron-builder --win --x64 && node scripts/collect-installers.cjs",
     "dist:all": "node scripts/check-not-running.cjs && npm run build && npm run build:ocr && electron-builder --mac --arm64 --x64 && electron-builder --win --x64 && node scripts/collect-installers.cjs",
     "build:ocr": "node scripts/build-ocr.cjs",
-    "test:stitch": "node scripts/stitch-test.cjs"
+    "test:stitch": "node scripts/stitch-test.cjs",
+    "test:updates": "node scripts/updates-test.cjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.2.5",

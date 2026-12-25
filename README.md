@@ -35,6 +35,13 @@ Get the installers from [Releases](../../releases):
   **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on macOS 13 and 14,
   right-click the app → **Open** also works). The first capture asks for Screen Recording permission; turn it on, then quit and reopen NexaShot.
 
+## Updating
+
+From version 1.11.0, click **Check for Updates** in **Settings**, in **About**, or in the menu bar / tray menu.
+If there's a newer release, NexaShot downloads the right installer for your computer into Downloads, checks it
+against the checksum GitHub publishes, and opens it. Quit NexaShot and finish the install as usual. NexaShot only
+contacts GitHub when you click. Older versions don't have the button, so download 1.11.0 or later once by hand.
+
 ## Shortcuts
 
 Capture shortcuts work from any app and can be changed in **Settings** (bottom of the sidebar).
@@ -100,6 +107,7 @@ the build is ad-hoc signed.
 electron/main.cjs          windows, capture, global shortcuts, tray, library, About
 electron/preload.cjs       the narrow bridge between the app and the system
 electron/about.html        About window
+electron/updates.cjs       Check for Updates: finds, downloads and verifies the new installer (test: npm run test:updates)
 electron/stitch.js         scrolling capture: matches frames and joins them (test: npm run test:stitch)
 electron/scrollCapture.html the bar shown during a scrolling capture; watches the screen and stitches
 electron/ocr/              Grab Text helpers: mac-ocr.swift (Vision, built by npm run build:ocr), win-ocr.ps1
