@@ -271,7 +271,9 @@ ipcMain.on("about:close", () => aboutWindow?.close());
 ipcMain.on("about:show", () => showAbout());
 
 // --- Check for updates ----------------------------------------------------------
-// The work is in updates.cjs; the About window and Settings both show its state.
+// The work is in updates.cjs. The update window (from the menus), the About
+// window and Settings all show its state.
+let updateWindow = null;
 const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_FILE); // set by the portable .exe
 const updater = createUpdater({
   appName: "NexaShot",
@@ -290,7 +292,7 @@ const updater = createUpdater({
   openPath: (file) => shell.openPath(file),
   reveal: (file) => shell.showItemInFolder(file),
   onState: (state) => {
-    for (const w of [mainWindow, aboutWindow]) if (w && !w.isDestroyed()) w.webContents.send("updates:state", state);
+    for (const w of [mainWindow, aboutWindow, updateWindow]) if (w && !w.isDestroyed()) w.webContents.send("updates:state", state);
   },
 });
 ipcMain.handle("updates:get", () => updater.state());
@@ -299,10 +301,22 @@ ipcMain.on("updates:act", (_event, action) => {
   else if (action === "cancel") updater.cancel();
   else if (action === "quit") { isQuitting = true; app.quit(); }
 });
-// From the menus: show the About window, where the progress is, and start.
+ipcMain.on("updates:close", () => updateWindow?.close());
+// From the menus: check right away and show the result in its own small window.
 function checkForUpdates() {
-  showAbout();
-  if (updater.state().status !== "ready") void updater.run();
+  void updater.run();
+  if (updateWindow && !updateWindow.isDestroyed()) { updateWindow.show(); updateWindow.focus(); return; }
+  updateWindow = new BrowserWindow({
+    width: 440, height: 210, useContentSize: true, resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
+    show: false, title: "Check for Updates", backgroundColor: nativeTheme.shouldUseDarkColors ? "#171B21" : "#F4F6F8",
+    titleBarStyle: isMac ? "hiddenInset" : "default",
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, "updatesPreload.cjs"), contextIsolation: true, nodeIntegration: false },
+  });
+  updateWindow.setMenu(null);
+  updateWindow.loadFile(path.join(__dirname, "updates.html"));
+  updateWindow.once("ready-to-show", () => { updateWindow.show(); updateWindow.focus(); });
+  updateWindow.on("closed", () => { updateWindow = null; });
 }
 
 // --- Global capture shortcuts ---------------------------------------------------

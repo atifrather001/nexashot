@@ -57,10 +57,10 @@ footer{color:var(--mute);font-size:14px}
 <h1>NexaShot, a free screenshot app for Mac and Windows</h1>
 <p>Capture any part of your screen, mark it up, and copy or save it. It's open source, needs no account, and keeps your captures on your computer.</p>
 <div class="go">
-<a class="btn" data-file="-arm64.dmg" href="https://github.com/atifrather001/nexashot/releases/download/v1.11.0/NexaShot-1.11.0-arm64.dmg">Download for Mac</a>
-<a class="btn" data-file="Setup" href="https://github.com/atifrather001/nexashot/releases/download/v1.11.0/NexaShot-Setup-1.11.0-x64.exe">Download for Windows</a>
+<a class="btn" data-file="-arm64.dmg" href="https://github.com/atifrather001/nexashot/releases/latest">Download for Mac</a>
+<a class="btn" data-file="Setup" href="https://github.com/atifrather001/nexashot/releases/latest">Download for Windows</a>
 </div>
-<p class="small">Version <span id="ver">1.11.0</span>. The Mac button is for Apple silicon. <a href="#download">Intel Mac and portable Windows versions</a></p>
+<p class="small"><span id="ver"></span>The Mac button is for Apple silicon. <a href="#download">Intel Mac and portable Windows versions</a></p>
 </div>
 <img src="screens/editor.png" width="1440" height="920" alt="The NexaShot editor with an arrow and blurred names on a sample screenshot">
 </section>
@@ -78,10 +78,10 @@ footer{color:var(--mute);font-size:14px}
 <section class="alt" id="download">
 <h2>Download</h2>
 <ul class="files">
-<li><a data-file="-arm64.dmg" href="https://github.com/atifrather001/nexashot/releases/download/v1.11.0/NexaShot-1.11.0-arm64.dmg">Mac with Apple silicon</a><span>macOS 13 or later, .dmg</span></li>
-<li><a data-file="-x64.dmg" href="https://github.com/atifrather001/nexashot/releases/download/v1.11.0/NexaShot-1.11.0-x64.dmg">Mac with an Intel chip</a><span>macOS 13 or later, .dmg</span></li>
-<li><a data-file="Setup" href="https://github.com/atifrather001/nexashot/releases/download/v1.11.0/NexaShot-Setup-1.11.0-x64.exe">Windows installer</a><span>Windows 10 or 11, 64-bit, .exe</span></li>
-<li><a data-file="Portable" href="https://github.com/atifrather001/nexashot/releases/download/v1.11.0/NexaShot-Portable-1.11.0-x64.exe">Windows portable</a><span>Runs without installing, .exe</span></li>
+<li><a data-file="-arm64.dmg" href="https://github.com/atifrather001/nexashot/releases/latest">Mac with Apple silicon</a><span>macOS 13 or later, .dmg</span></li>
+<li><a data-file="-x64.dmg" href="https://github.com/atifrather001/nexashot/releases/latest">Mac with an Intel chip</a><span>macOS 13 or later, .dmg</span></li>
+<li><a data-file="Setup" href="https://github.com/atifrather001/nexashot/releases/latest">Windows installer</a><span>Windows 10 or 11, 64-bit, .exe</span></li>
+<li><a data-file="Portable" href="https://github.com/atifrather001/nexashot/releases/latest">Windows portable</a><span>Runs without installing, .exe</span></li>
 </ul>
 </section>
 <section>
@@ -94,14 +94,14 @@ footer{color:var(--mute);font-size:14px}
 </main>
 <footer>© 2026 NexaSecure Cloud and AI. Released under the <a href="https://github.com/atifrather001/nexashot/blob/main/LICENSE">MIT License</a>. <a href="https://github.com/atifrather001/nexashot/issues">Report a problem</a></footer>
 <script>
-// Point the buttons at the newest release. The links above work without this.
+// Point the buttons at the newest release's files. Without this they open the release page.
 fetch("https://api.github.com/repos/atifrather001/nexashot/releases/latest").then(r=>r.ok?r.json():null).then(rel=>{
   if(!rel)return;
   const links=[...document.querySelectorAll("a[data-file]")];
   const urls=links.map(a=>rel.assets.find(f=>f.name.includes(a.dataset.file)&&/\.(dmg|exe)$/.test(f.name))?.browser_download_url);
   if(urls.some(u=>!u))return; // release without every installer: keep the known-good links
   links.forEach((a,i)=>{a.href=urls[i]});
-  document.getElementById("ver").textContent=rel.tag_name.replace(/^v/,"");
+  document.getElementById("ver").textContent="Version "+rel.tag_name.replace(/^v/,"")+". ";
 }).catch(()=>{});
 </script>
 </body>
