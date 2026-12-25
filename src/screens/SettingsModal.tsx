@@ -3,6 +3,7 @@ import { Icon } from "../components/Icons";
 import type { ShortcutState } from "../lib/types";
 import LibraryLocation from "./LibraryLocation";
 import CopySetting from "./CopySetting";
+import UpdateSetting from "./UpdateSetting";
 import AppearanceSetting from "./AppearanceSetting";
 
 interface Props {
@@ -110,6 +111,7 @@ export default function SettingsModal({ open, onClose }: Props) {
           <AppearanceSetting />
           <LibraryLocation />
           <CopySetting />
+          <UpdateSetting />
           <div className="section-label">Capture shortcuts</div>
           {!api && <div className="note">Shortcuts are available in the desktop app.</div>}
           {state && (

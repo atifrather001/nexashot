@@ -1135,6 +1135,10 @@ img.brand-mark { background: none; object-fit: cover; box-shadow: 0 4px 12px rgb
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; margin-bottom: 18px;
 }
+.update-row { cursor: default; }
+.update-row .ghost-btn { flex: none; }
+.toggle-row small.update-error { color: #D92D20; }
+:root[data-theme="dark"] .toggle-row small.update-error { color: #F2A29B; }
 .toggle-row span { display: grid; gap: 2px; }
 .toggle-row small { color: var(--muted); font-size: 12.5px; }
 .toggle-row input[type="checkbox"] {

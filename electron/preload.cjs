@@ -39,6 +39,15 @@ contextBridge.exposeInMainWorld("snapshot", {
     reset: () => ipcRenderer.invoke("shortcuts:reset"),
     pause: (paused) => ipcRenderer.invoke("shortcuts:pause", paused),
   },
+  updates: {
+    get: () => ipcRenderer.invoke("updates:get"),
+    act: (action) => ipcRenderer.send("updates:act", action),
+    onState: (cb) => {
+      const listener = (_e, state) => cb(state);
+      ipcRenderer.on("updates:state", listener);
+      return () => ipcRenderer.removeListener("updates:state", listener);
+    },
+  },
   onCaptureResult: (cb) => {
     const listener = (_e, payload) => cb(payload);
     ipcRenderer.on("capture:result", listener);

@@ -20,7 +20,11 @@
   .icon img { width: 92px; height: 92px; filter: drop-shadow(0 8px 22px rgba(90, 70, 255, .45)); }
   h1 { margin: 18px 0 2px; font-size: 19px; font-weight: 700; letter-spacing: .1px; color: #F4F6F9; }
   .version { color: #8A94A3; font-size: 13px; }
-  .tagline { margin-top: 16px; color: #A9BE5E; font-weight: 500; font-size: 13.5px; }
+  .update { display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
+  .update button.link { padding: 0 16px; }
+  .update-text { margin: 8px 0 0; min-height: 36px; max-width: 380px; font-size: 12px; line-height: 1.5; color: #A9B2BF; }
+  .update-text.error { color: #F2A29B; }
+  .tagline { margin-top: 4px; color: #A9BE5E; font-weight: 500; font-size: 13.5px; }
   .desc { margin: 10px 4px 0; color: #A9B2BF; font-size: 12.5px; line-height: 1.6; max-width: 380px; }
   .buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 20px; }
   button.link {
@@ -54,6 +58,10 @@
   <div class="icon"><img src="assets/icon.png" alt="" /></div>
   <h1 id="name">NexaShot</h1>
   <div class="version" id="version">Version</div>
+  <div class="update">
+    <button class="link" id="update">Check for Updates</button>
+    <p class="update-text" id="update-text" role="status"></p>
+  </div>
   <div class="tagline">An App by NexaSecure Cloud and AI</div>
   <div class="formerly">Formerly Snapshot</div>
   <p class="desc">A screen capture and markup tool for macOS and Windows. Grab a region, a window or the whole screen, mark it up with arrows, text, highlights and blur, then copy, save or share it.</p>
@@ -111,6 +119,15 @@
       setTimeout(() => { label.textContent = "Copy version info"; }, 1400);
     };
   });
+  function showUpdate(s) {
+    const button = document.getElementById("update"), text = document.getElementById("update-text");
+    button.textContent = s.button;
+    button.onclick = () => api.updates.act(s.action);
+    text.textContent = s.text;
+    text.classList.toggle("error", s.status === "error");
+  }
+  api.updates.onState(showUpdate);
+  api.updates.get().then(showUpdate);
   document.getElementById("licenses").onclick = () => api.open("licenses");
   document.getElementById("oss").onclick = () => api.open("licenses");
   addEventListener("keydown", (e) => { if (e.key === "Escape") api.close(); });

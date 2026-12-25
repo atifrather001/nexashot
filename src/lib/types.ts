@@ -79,7 +79,20 @@ export interface LibraryLocation {
 
 export type ThemePref = "system" | "light" | "dark";
 
+export interface UpdateState {
+  status: "idle" | "checking" | "current" | "downloading" | "ready" | "error";
+  current: string;
+  text: string;
+  button: string;
+  action: "run" | "cancel" | "quit";
+}
+
 export interface SnapshotBridge {
+  updates?: {
+    get(): Promise<UpdateState>;
+    act(action: UpdateState["action"]): void;
+    onState(cb: (s: UpdateState) => void): () => void;
+  };
   showAbout?(): void;
   shortcuts?: {
     get(): Promise<ShortcutState>;
