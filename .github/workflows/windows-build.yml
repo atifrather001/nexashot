@@ -1,6 +1,6 @@
 name: Windows build
 
-# Builds the Windows installers (Setup, Portable, updater files) on a Windows
+# Builds the Windows installers (Setup, Portable) on a Windows
 # runner. Runs on pull requests, on version tags, and by hand.
 on:
   pull_request:
@@ -26,8 +26,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nexashot-windows
-          path: |
-            release/*.exe
-            release/*.blockmap
-            release/latest.yml
+          path: release/*.exe
           if-no-files-found: error

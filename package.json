@@ -60,8 +60,7 @@
     "mac": {
       "category": "public.app-category.productivity",
       "target": [
-        "dmg",
-        "zip"
+        "dmg"
       ],
       "icon": "build/icon.png",
       "extendInfo": {
@@ -84,7 +83,12 @@
         "!electron/bin/**"
       ]
     },
+    "publish": null,
+    "dmg": {
+      "writeUpdateInfo": false
+    },
     "nsis": {
+      "differentialPackage": false,
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"

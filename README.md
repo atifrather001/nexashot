@@ -92,7 +92,7 @@ Builds go to `release/unpacked.noindex/` (Spotlight skips it); the installers ar
 ```bash
 npm install
 npm run desktop    # build and launch the app
-npm run dist:mac   # release/NexaShot-<version>-{arm64,x64}.dmg + .zip
+npm run dist:mac   # release/NexaShot-<version>-{arm64,x64}.dmg
 npm run dist:win   # release/NexaShot-Setup-<version>-x64.exe + Portable .exe
 npm run dist:all   # both (Windows installers cross-build on a Mac)
 ```
