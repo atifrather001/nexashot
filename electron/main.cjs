@@ -5,13 +5,15 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const { createUpdater } = require("./updates.cjs");
 const { installerName } = require("./installers.cjs");
+const { createPicker } = require("./picker/picker.cjs");
 
 // --- Region selection ------------------------------------------------------
 // Flow: hide NexaShot, freeze-frame the display under the cursor, show a
-// full-screen overlay painted with that frame, let the user drag a rectangle,
-// then crop the frozen frame in the main process and hand back a PNG.
+// full-screen overlay painted with that frame, let the user drag a rectangle or
+// click a highlighted window or panel (see electron/picker), then crop the frozen frame in the main process and hand back a PNG.
 let regionWindow = null;
 let regionPending = null; // { resolve, image, display }
+const picker = createPicker();
 
 function screenPermission() {
   if (process.platform !== "darwin") return "granted";
@@ -61,6 +63,9 @@ async function startRegionCapture(opts = {}) {
   if (hadMain) { mainWindow.hide(); await wait(250); }
   const restore = () => { if (hadMain) showMainWindow(); };
 
+  // Note where the windows are at the moment of the freeze-frame. Not awaited: the
+  // overlay opens straight away and starts highlighting when the list arrives.
+  const windows = picker.snapshot();
   let image = null;
   try { image = await grabDisplay(display); } catch (err) { image = null; }
   // The first getSources call is what makes macOS show its permission prompt.
@@ -72,7 +77,7 @@ async function startRegionCapture(opts = {}) {
   return new Promise((done) => {
     const resolve = (result) => {
       if (!result.ok) restore();
-      else if (!opts.keepHidden) showMainWindow();
+      else if (!opts.keepHidden) { showMainWindow(); setTimeout(() => { void offerPanelPicking(); }, 1200); }
       done({ ...result, display, hadMain });
     };
     regionPending = { resolve, image, display };
@@ -106,10 +111,55 @@ async function startRegionCapture(opts = {}) {
       regionWindow.webContents.send("region:init", { image: image.toDataURL(), hint: opts.hint || null });
       regionWindow.show();
       regionWindow.focus();
+      const overlay = regionWindow;
+      void windows.then((list) => {
+        if (overlay.isDestroyed()) return;
+        const cursor = screen.getCursorScreenPoint();
+        const at = overlay.getBounds();
+        overlay.webContents.send("region:windows", {
+          windows: list.map((r) => toOverlay(overlay, r)),
+          cursor: { x: cursor.x - at.x, y: cursor.y - at.y },
+        });
+      });
     });
     regionWindow.loadFile(path.join(__dirname, "regionOverlay.html"));
   });
 }
+
+// Once, after the first capture on a Mac: say that highlighting the panels inside
+// a window needs Accessibility access. Whole windows and dragging work without it.
+async function offerPanelPicking() {
+  if (!isMac || loadSettings().askedAccessibility || systemPreferences.isTrustedAccessibilityClient(false)) return;
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  await saveSettings({ askedAccessibility: true });
+  const { response } = await dialog.showMessageBox(mainWindow, {
+    type: "info",
+    message: "Highlight the panels inside windows too?",
+    detail: "NexaShot can highlight whole windows now. To pick the smaller panels inside them, turn on NexaShot in System Settings → Privacy & Security → Accessibility. It only reads where the panels are.",
+    buttons: ["Turn On…", "Not Now"],
+    cancelId: 1,
+  });
+  // Adds NexaShot to the Accessibility list and shows the macOS prompt that opens it.
+  if (response === 0) systemPreferences.isTrustedAccessibilityClient(true);
+}
+
+// The picker speaks physical pixels on Windows and points on macOS; the overlay
+// speaks its own CSS pixels.
+function toOverlay(win, rect) {
+  const r = process.platform === "win32" ? screen.screenToDipRect(null, rect) : rect;
+  const at = win.getBounds();
+  return { x: r.x - at.x, y: r.y - at.y, width: r.width, height: r.height };
+}
+
+ipcMain.handle("region:hit", async (_event, point) => {
+  const win = regionWindow;
+  if (!win || !point) return [];
+  const at = win.getBounds();
+  let p = { x: Math.round(at.x + point.x), y: Math.round(at.y + point.y) };
+  if (process.platform === "win32") p = screen.dipToScreenPoint(p);
+  const chain = await picker.hit(p.x, p.y);
+  return win.isDestroyed() ? [] : chain.map((r) => toOverlay(win, r));
+});
 
 // Selection comes in window CSS pixels; the window may have been nudged by the
 // OS (menu bar), so translate through its real bounds back to display space.
@@ -567,6 +617,7 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     createTray();
     void loadShortcuts().then(registerShortcuts);
+    setTimeout(() => picker.start(), 1500); // warm up, so the first capture can highlight at once
     app.on("activate", showMainWindow);
     // Test hook, like SNAPSHOT_USER_DATA: open the About window at launch.
     if (process.env.SNAPSHOT_OPEN_ABOUT) showAbout();
@@ -577,7 +628,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 app.on("before-quit", () => { isQuitting = true; });
-app.on("will-quit", () => globalShortcut.unregisterAll());
+app.on("will-quit", () => { globalShortcut.unregisterAll(); picker.stop(); });
 
 ipcMain.on("window:minimize", () => mainWindow?.minimize());
 ipcMain.on("window:toggleMaximize", () => {
@@ -686,11 +737,24 @@ function finishScrolling(result) {
   session.resolve(result);
 }
 
+// Gold border with dark dashes that travel round it, as on the capture overlay
+// (regionOverlay.html has the same strips). Only transforms animate, so it is cheap.
+function marchingBorder(inset, thick) {
+  const strip = (side, axis, back) => {
+    const across = axis === "X";
+    const place = across ? `left:${inset}px;right:${inset}px;height:${thick}px` : `top:${inset}px;bottom:${inset}px;width:${thick}px`;
+    const run = across ? "inset:0 -24px" : "inset:-24px 0";
+    return `<div style="position:fixed;overflow:hidden;${place};${side}:${inset}px"><div style="position:absolute;${run};background:repeating-linear-gradient(${across ? 90 : 180}deg,#FFC83D 0 15px,#1B1F27 15px 24px);animation:m${axis} .8s linear infinite${back ? " reverse" : ""}"></div></div>`;
+  };
+  return "<style>@keyframes mX{to{transform:translateX(24px)}}@keyframes mY{to{transform:translateY(24px)}}</style>"
+    + strip("top", "X") + strip("right", "Y") + strip("bottom", "X", true) + strip("left", "Y", true);
+}
+
 const SCROLL_BAR = { width: 460, height: 58 };
 
 async function startScrollingCapture() {
   if (scrollSession) finishScrolling({ ok: false, canceled: true });
-  const region = await startRegionCapture({ hint: "Drag around the part of the window that scrolls", keepHidden: true });
+  const region = await startRegionCapture({ hint: "Click the panel that scrolls, or drag around it", keepHidden: true });
   if (!region.ok || !region.rect) return region;
   const { display, rect, hadMain } = region;
   const sourceId = await screenSourceIdFor(display).catch(() => null);
@@ -712,7 +776,7 @@ async function startScrollingCapture() {
     border.setContentProtection(true);
     border.setAlwaysOnTop(true, "screen-saver");
     if (isMac) border.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
-    border.loadURL("data:text/html," + encodeURIComponent(`<html><body style="margin:0;background:transparent;overflow:hidden"><style>@keyframes p{from{box-shadow:0 0 0 1px rgba(120,80,0,.55),0 0 10px 3px rgba(255,200,61,.85),0 0 22px 6px rgba(255,200,61,.35)}to{box-shadow:0 0 0 1px rgba(120,80,0,.55),0 0 16px 6px rgba(255,200,61,.95),0 0 30px 12px rgba(255,200,61,.5)}}</style><div style="position:fixed;inset:${pad - 6}px;border:6px solid #FFC83D;border-radius:4px;animation:p 1.4s ease-in-out infinite alternate"></div></body></html>`));
+    border.loadURL("data:text/html," + encodeURIComponent(`<html><body style="margin:0;background:transparent;overflow:hidden"><style>@keyframes p{from{box-shadow:0 0 0 1px rgba(120,80,0,.55),0 0 10px 3px rgba(255,200,61,.85),0 0 22px 6px rgba(255,200,61,.35)}to{box-shadow:0 0 0 1px rgba(120,80,0,.55),0 0 16px 6px rgba(255,200,61,.95),0 0 30px 12px rgba(255,200,61,.5)}}</style><div style="position:fixed;inset:${pad - 6}px;animation:p 1.4s ease-in-out infinite alternate"></div>${marchingBorder(pad - 6, 6)}</body></html>`));
     border.once("ready-to-show", () => border.showInactive());
 
     // Toolbar: below the area if it fits, else above, else inside at the bottom.
@@ -837,7 +901,7 @@ ipcMain.handle("text:recognize", async (_event, dataUrl) => {
 
 // Select an area, read its text, copy it to the clipboard.
 async function grabText() {
-  const region = await startRegionCapture({ hint: "Drag around the text you want to grab" });
+  const region = await startRegionCapture({ hint: "Click a panel, or drag around the text you want to grab" });
   if (!region.ok || !region.dataUrl) return { ok: false, canceled: region.canceled, error: region.error };
   const result = await recognizeText(region.dataUrl);
   if (result.ok && result.text) await clipboard.writeText(result.text);

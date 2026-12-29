@@ -25,7 +25,7 @@ const DIRECT_MODES = ["region", "all-in-one", "scrolling", "text"];
 
 const CAPTURE_TOOLS: CaptureTool[] = [
   { id: "all-in-one", label: "All-in-One", icon: Icon.allInOne, hint: "One tool, every grab" },
-  { id: "region", label: "Region", icon: Icon.region, hint: "Drag any area" },
+  { id: "region", label: "Region", icon: Icon.region, hint: "Drag or click a panel" },
   { id: "window", label: "Window", icon: Icon.window, hint: "Snap a window" },
   { id: "fullscreen", label: "Fullscreen", icon: Icon.fullscreen, hint: "Whole display" },
   { id: "scrolling", label: "Scrolling", icon: Icon.scrolling, hint: "Long pages" },
@@ -256,20 +256,20 @@ export default function CaptureModal({ open, mode, onClose, onPicked, onSample, 
               {picking === "scrolling" ? (
                 <>
                   <h3>Scrolling capture</h3>
-                  <p>Drag around the part of the window that scrolls, then scroll it down with the mouse wheel or trackpad. NexaShot joins it into one tall image. Click Done on the bar when you reach the end, or press Esc to cancel.</p>
-                  <div className="region-shortcut">Drag, then scroll down slowly</div>
+                  <p>Click the part of the window that scrolls, or drag around it, then scroll it down with the mouse wheel or trackpad. NexaShot joins it into one tall image. Click Done on the bar when you reach the end, or press Esc to cancel.</p>
+                  <div className="region-shortcut">Select, then scroll down slowly</div>
                 </>
               ) : picking === "text" ? (
                 <>
                   <h3>Grab Text</h3>
-                  <p>Drag around the text you want. NexaShot reads it on this device and copies it to the clipboard. Press Esc to cancel.</p>
+                  <p>Drag around the text you want, or click a panel. NexaShot reads it on this device and copies it to the clipboard. Press Esc to cancel.</p>
                   <div className="region-shortcut">Drag around the text</div>
                 </>
               ) : (
                 <>
                   <h3>Select an area</h3>
-                  <p>Drag across any part of your screen to capture just that region. Press Esc to cancel.</p>
-                  <div className="region-shortcut">{areaKeys ? `${areaKeys}  ·  ` : ""}Drag to select</div>
+                  <p>Click a highlighted window or panel, or drag across any part of your screen. Press Esc to cancel.</p>
+                  <div className="region-shortcut">{areaKeys ? `${areaKeys}  ·  ` : ""}Click or drag to select</div>
                 </>
               )}
             </div>

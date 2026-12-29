@@ -1,7 +1,7 @@
 {
   "name": "nexasecure-snapshot",
   "private": true,
-  "version": "1.11.1",
+  "version": "1.12.0",
   "description": "NexaShot: screen capture and markup for macOS and Windows, by NexaSecure Cloud and AI.",
   "author": "NexaSecure Cloud and AI",
   "license": "MIT",
@@ -52,7 +52,7 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
-      "!electron/ocr/*.swift"
+      "!electron/{ocr,picker}/*.swift"
     ],
     "directories": {
       "output": "release/unpacked.noindex"
@@ -79,7 +79,7 @@
       "files": [
         "dist/**/*",
         "electron/**/*",
-        "!electron/ocr/*.swift",
+        "!electron/{ocr,picker}/*.swift",
         "!electron/bin/**"
       ]
     },
@@ -100,7 +100,8 @@
     "afterPack": "scripts/sign-local.cjs",
     "asarUnpack": [
       "electron/bin/**",
-      "electron/ocr/**"
+      "electron/ocr/**",
+      "electron/picker/**"
     ]
   },
   "allowScripts": {

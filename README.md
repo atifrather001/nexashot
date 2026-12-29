@@ -59,9 +59,17 @@ Capture shortcuts work from any app and can be changed in **Settings** (bottom o
 NexaShot won't let you pick keys that other capture tools or the OS already use for screenshots
 (Print Screen, Ctrl+Shift+C, ⇧ ⌘ O, Win+Shift+S, ⌘ ⇧ 3/4/5), so it can run alongside them.
 
+### Picking a window or panel
+
+While you choose an area, NexaShot highlights the window under the pointer, or the panel inside it.
+Click to capture what is highlighted, or drag to draw your own area. Turn the mouse wheel up (or press
+↑) for the larger panel or whole window around it, and down (↓) to go back in. On a Mac, panels inside
+windows need NexaShot switched on in System Settings > Privacy & Security > Accessibility; whole
+windows work without it.
+
 ### Scrolling capture
 
-Drag around the part of a window that scrolls (a web page, a chat, a long document), then scroll it
+Click the part of a window that scrolls (a web page, a chat, a long document) or drag around it, then scroll it
 down with the mouse wheel or trackpad. NexaShot watches the area, finds how far the content moved
 each time and joins the pieces into one tall image. A sticky header or footer appears once, at the
 top or bottom. Click **Done** on the bar under the area when you reach the end (or **Cancel** / Esc).
@@ -112,6 +120,7 @@ electron/about.html        About window
 electron/updates.cjs       Check for Updates: finds, downloads and verifies the new installer (test: npm run test:updates)
 electron/stitch.js         scrolling capture: matches frames and joins them (test: npm run test:stitch)
 electron/scrollCapture.html the bar shown during a scrolling capture; watches the screen and stitches
+electron/picker/           finds windows and panels under the pointer: win-picker.ps1, mac-picker.swift (built by npm run build:ocr)
 electron/ocr/              Grab Text helpers: mac-ocr.swift (Vision, built by npm run build:ocr), win-ocr.ps1
 src/screens/               Home, Library, capture picker, Settings
 src/editor/                editor state, canvas, export renderer, inspector, stamps
