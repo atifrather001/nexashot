@@ -3,7 +3,9 @@
 // Starts its own copy of the app with throwaway settings, library and no
 // clipboard use, so it doesn't touch yours. Run `npx vite build` first.
 //   node scripts/electron-picker-flow.mjs [folder for screenshots]
-// Set NEXASHOT_EXE to test a packaged app instead of the source.
+// On a Mac the panel check needs Accessibility access for the app that is tested.
+// Set NEXASHOT_EXE to test a packaged app instead of the source. On a Mac give the
+// .app: it is opened the way Finder does, so macOS checks NexaShot's own permissions.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -14,11 +16,13 @@ import puppeteer from "puppeteer-core";
 const out = process.argv[2] || os.tmpdir();
 const data = fs.mkdtempSync(path.join(os.tmpdir(), "nexashot-picker-"));
 fs.mkdirSync(path.join(data, "library"));
-fs.writeFileSync(path.join(data, "settings.json"), JSON.stringify({ libraryDir: path.join(data, "library"), copyAfterCapture: false }));
+fs.writeFileSync(path.join(data, "settings.json"), JSON.stringify({ libraryDir: path.join(data, "library"), copyAfterCapture: false, askedAccessibility: true }));
 const packaged = process.env.NEXASHOT_EXE;
-const app = spawn(packaged || createRequire(import.meta.url)("electron"), [...(packaged ? [] : ["."]), "--remote-debugging-port=9334"], {
-  env: { ...process.env, SNAPSHOT_USER_DATA: data, SNAPSHOT_OPEN_ABOUT: "1" }, stdio: "ignore",
-});
+const env = { SNAPSHOT_USER_DATA: data, SNAPSHOT_OPEN_ABOUT: "1" };
+const port = "--remote-debugging-port=9334";
+const app = packaged?.endsWith(".app")
+  ? spawn("open", ["-n", "-W", ...Object.entries(env).flatMap(([k, v]) => ["--env", `${k}=${v}`]), packaged, "--args", port], { stdio: "ignore" })
+  : spawn(packaged || createRequire(import.meta.url)("electron"), [...(packaged ? [] : ["."]), port], { env: { ...process.env, ...env }, stdio: "ignore" });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const failures = [];
 const check = (name, ok, detail) => { console.log(ok ? "ok  " : "FAIL", name, detail === undefined ? "" : JSON.stringify(detail)); if (!ok) failures.push(name); };

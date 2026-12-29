@@ -41,12 +41,21 @@ func frame(_ el: AXUIElement) -> CGRect? {
   return CGRect(origin: point, size: size)
 }
 
+// Electron apps don't describe their contents until something asks for it. The
+// first hover asks; the panels follow a moment later. Other apps ignore this.
+var woken: Set<pid_t> = []
+func wake(_ app: AXUIElement, _ pid: pid_t) {
+  guard woken.insert(pid).inserted else { return }
+  AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+}
+
 func hit(_ pt: CGPoint) -> [CGRect] {
   guard let w = wins.first(where: { $0.rect.contains(pt) }) else { return [] }
   var chain = [w.rect]
   guard AXIsProcessTrusted() else { return chain }
   let app = AXUIElementCreateApplication(w.pid)
   AXUIElementSetMessagingTimeout(app, 0.4)
+  wake(app, w.pid)
   let axWindows = attribute(app, kAXWindowsAttribute) as? [AXUIElement] ?? []
   guard var at = axWindows.first(where: { el in
     guard let f = frame(el) else { return false }

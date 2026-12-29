@@ -77,7 +77,7 @@ async function startRegionCapture(opts = {}) {
   return new Promise((done) => {
     const resolve = (result) => {
       if (!result.ok) restore();
-      else if (!opts.keepHidden) showMainWindow();
+      else if (!opts.keepHidden) { showMainWindow(); setTimeout(() => { void offerPanelPicking(); }, 1200); }
       done({ ...result, display, hadMain });
     };
     regionPending = { resolve, image, display };
@@ -124,6 +124,23 @@ async function startRegionCapture(opts = {}) {
     });
     regionWindow.loadFile(path.join(__dirname, "regionOverlay.html"));
   });
+}
+
+// Once, after the first capture on a Mac: say that highlighting the panels inside
+// a window needs Accessibility access. Whole windows and dragging work without it.
+async function offerPanelPicking() {
+  if (!isMac || loadSettings().askedAccessibility || systemPreferences.isTrustedAccessibilityClient(false)) return;
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  await saveSettings({ askedAccessibility: true });
+  const { response } = await dialog.showMessageBox(mainWindow, {
+    type: "info",
+    message: "Highlight the panels inside windows too?",
+    detail: "NexaShot can highlight whole windows now. To pick the smaller panels inside them, turn on NexaShot in System Settings → Privacy & Security → Accessibility. It only reads where the panels are.",
+    buttons: ["Turn On…", "Not Now"],
+    cancelId: 1,
+  });
+  // Adds NexaShot to the Accessibility list and shows the macOS prompt that opens it.
+  if (response === 0) systemPreferences.isTrustedAccessibilityClient(true);
 }
 
 // The picker speaks physical pixels on Windows and points on macOS; the overlay
