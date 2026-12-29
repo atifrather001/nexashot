@@ -13,35 +13,70 @@
      screen that breathes, and a glowing gold selection. */
   :root { --gold: #FFC83D; --gold-deep: #E6A817; --gold-glow: rgba(255, 200, 61, 0.9); }
   #edge { position: fixed; inset: 0; pointer-events: none; z-index: 5;
-    border: 6px solid var(--gold);
-    box-shadow: inset 0 0 0 1px rgba(120, 80, 0, .55), inset 0 0 28px 8px var(--gold-glow), inset 0 0 80px 18px rgba(255, 200, 61, .35);
     animation: edge-pulse 1.4s ease-in-out infinite alternate; }
   @keyframes edge-pulse {
-    from { box-shadow: inset 0 0 0 1px rgba(120, 80, 0, .55), inset 0 0 18px 4px var(--gold-glow), inset 0 0 50px 10px rgba(255, 200, 61, .22); }
-    to { box-shadow: inset 0 0 0 1px rgba(120, 80, 0, .55), inset 0 0 34px 10px var(--gold-glow), inset 0 0 110px 26px rgba(255, 200, 61, .42); } }
-  #selection { position: fixed; display: none; pointer-events: none; outline: 3px solid var(--gold);
-    box-shadow: 0 0 0 1px rgba(120, 80, 0, .6), 0 0 18px 6px var(--gold-glow), 0 0 44px 12px rgba(255, 200, 61, .45), 0 0 0 9999px rgba(0, 0, 0, 0.35); }
+    from { box-shadow: inset 0 0 18px 10px var(--gold-glow), inset 0 0 50px 16px rgba(255, 200, 61, .22); }
+    to { box-shadow: inset 0 0 34px 16px var(--gold-glow), inset 0 0 110px 32px rgba(255, 200, 61, .42); } }
+  #selection { position: fixed; display: none; pointer-events: none;
+    box-shadow: 0 0 0 4px rgba(120, 80, 0, .6), 0 0 18px 6px var(--gold-glow), 0 0 44px 12px rgba(255, 200, 61, .45), 0 0 0 9999px rgba(0, 0, 0, 0.35); }
+  /* The selection's own shadow dims everything around it, so it stays bright. */
+  body.selecting #shade { display: none; }
+  /* Marching border: dark dashes travel clockwise round the gold. Each side is a
+     strip whose dashes slide by one repeat; only transforms animate. */
+  .march { --t: 6px; --o: 0px; }
+  #selection.march { --t: 3px; --o: -3px; }
+  .march i { position: absolute; overflow: hidden; }
+  .march i::before { content: ""; position: absolute; animation: march-x .8s linear infinite; }
+  .march .t, .march .b { left: var(--o); right: var(--o); height: var(--t); }
+  .march .l, .march .r { top: var(--o); bottom: var(--o); width: var(--t); }
+  .march .t { top: var(--o); } .march .b { bottom: var(--o); }
+  .march .l { left: var(--o); } .march .r { right: var(--o); }
+  .march .t::before, .march .b::before { inset: 0 -24px; background: repeating-linear-gradient(90deg, var(--gold) 0 15px, #1B1F27 15px 24px); }
+  .march .l::before, .march .r::before { inset: -24px 0; background: repeating-linear-gradient(180deg, var(--gold) 0 15px, #1B1F27 15px 24px); animation-name: march-y; }
+  .march .b::before, .march .l::before { animation-direction: reverse; }
+  @keyframes march-x { to { transform: translateX(24px); } }
+  @keyframes march-y { to { transform: translateY(24px); } }
   #dims { position: fixed; display: none; font: 700 12px system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--gold); color: #1B1F27; padding: 3px 8px; box-shadow: 0 0 10px 2px rgba(255, 200, 61, .7); z-index: 6; border-radius: 4px; pointer-events: none; white-space: nowrap; }
+  #hint { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 6; font: 600 13px system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; background: rgba(27, 31, 39, .88); padding: 8px 14px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+  body.dragging #hint, body.hint-top.dragging #hint { display: none; }
+  body.hint-top #hint { bottom: auto; top: 40px; }
 </style>
 </head>
 <body>
   <img id="frame" alt="">
   <div id="shade"></div>
-  <div id="edge"></div>
-  <div id="selection"></div>
+  <div id="edge" class="march"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i></div>
+  <div id="selection" class="march"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i></div>
   <div id="dims"></div>
-  <div id="hint">Drag to select an area &mdash; Esc to cancel</div>
+  <div id="hint"></div>
   <script>
     const bridge = window.snapshotRegion;
     const frame = document.getElementById("frame");
     const selection = document.getElementById("selection");
     const dims = document.getElementById("dims");
-    let start = null;
+    const DRAG = 4; // pixels of movement that turn a click into a drag
+    let start = null;     // where the mouse button went down
+    let dragging = false;
     let finished = false;
+
+    // Hover: the windows and panels under the pointer, smallest first.
+    let windows = null;   // null until the window list arrives
+    let pointer = null;
+    let levels = [];
+    let level = 0;
+    let held = null;      // a larger level picked with the wheel, kept while the pointer is in it
+    let asking = false;
+    let askAgain = false;
 
     bridge.onInit(({ image, hint }) => {
       frame.src = image;
-      if (hint) document.getElementById("hint").textContent = hint + " \u2014 Esc to cancel";
+      document.getElementById("hint").textContent = (hint || "Click a window or panel, or drag any area") + " \u2014 Wheel: larger or smaller \u2014 Esc to cancel";
+    });
+
+    bridge.onWindows((payload) => {
+      windows = payload.windows;
+      if (!pointer) pointer = payload.cursor;
+      hover();
     });
 
     function rect(e) {
@@ -51,47 +86,134 @@
       };
     }
 
+    const inside = (r, p) => p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height;
+    const same = (a, b) => Math.abs(a.x - b.x) < 4 && Math.abs(a.y - b.y) < 4
+      && Math.abs(a.x + a.width - b.x - b.width) < 4 && Math.abs(a.y + a.height - b.y - b.height) < 4;
+    function clip(r, to) {
+      const x = Math.max(r.x, to.x), y = Math.max(r.y, to.y);
+      return { x, y, width: Math.min(r.x + r.width, to.x + to.width) - x, height: Math.min(r.y + r.height, to.y + to.height) - y };
+    }
+
+    // chain: window first, then the panels inside it. Whole screen is the last resort.
+    function setLevels(chain) {
+      const full = { x: 0, y: 0, width: innerWidth, height: innerHeight };
+      const list = [full];
+      for (const r of chain) {
+        const c = clip(r, list[list.length - 1]);
+        if (c.width < 40 || c.height < 24) continue; // too small to be worth capturing
+        if (same(c, list[list.length - 1])) continue;
+        list.push(c);
+      }
+      levels = list.reverse();
+      const keep = held ? levels.findIndex((r) => same(r, held)) : -1;
+      if (keep < 0) held = null;
+      level = Math.max(0, keep);
+      show();
+    }
+
+    function show() {
+      if (start || finished || !levels.length) return;
+      draw(levels[level]);
+    }
+
+    // Highlight the window at once, then its inner panels when the helper answers.
+    function hover() {
+      if (!windows || !windows.length || !pointer || start || finished) return;
+      if (!levels.length || !inside(levels[level], pointer)) {
+        const win = windows.find((r) => inside(r, pointer));
+        setLevels(win ? [win] : []);
+      }
+      if (asking) { askAgain = true; return; }
+      asking = true;
+      askAgain = false;
+      const at = pointer;
+      bridge.hit(at).catch(() => []).then((chain) => {
+        asking = false;
+        if (chain.length && inside(chain[0], pointer)) setLevels(chain.filter((r) => inside(r, pointer)));
+        if (askAgain) hover();
+      });
+    }
+
+    function resize(by) {
+      if (start || !levels.length) return;
+      level = Math.min(levels.length - 1, Math.max(0, level + by));
+      held = level > 0 ? levels[level] : null;
+      show();
+    }
+
     function cancel() { if (finished) return; finished = true; bridge.cancel(); }
 
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") cancel(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") cancel();
+      else if (e.key === "ArrowUp") resize(1);
+      else if (e.key === "ArrowDown") resize(-1);
+    });
     document.addEventListener("contextmenu", (e) => { e.preventDefault(); cancel(); });
+
+    // One step per notch; trackpads send many small deltas, so add them up.
+    let wheel = 0;
+    let wheelAt = 0;
+    document.addEventListener("wheel", (e) => {
+      if (e.timeStamp - wheelAt > 300) wheel = 0;
+      wheelAt = e.timeStamp;
+      wheel += e.deltaY;
+      if (Math.abs(wheel) < 50) return;
+      resize(wheel < 0 ? 1 : -1);
+      wheel = 0;
+    });
 
     document.addEventListener("mousedown", (e) => {
       if (e.button !== 0 || finished) return;
       start = { x: e.clientX, y: e.clientY };
-      document.body.classList.add("dragging");
-      selection.style.display = "block";
-      dims.style.display = "block";
-      draw(rect(e));
+      dragging = false;
     });
 
-    document.addEventListener("mousemove", (e) => { if (start) draw(rect(e)); });
+    document.addEventListener("mousemove", (e) => {
+      pointer = { x: e.clientX, y: e.clientY };
+      document.body.classList.toggle("hint-top", e.clientY > innerHeight - 120);
+      if (!start) { hover(); return; }
+      const r = rect(e);
+      if (!dragging && r.width < DRAG && r.height < DRAG) return;
+      dragging = true;
+      document.body.classList.add("dragging");
+      draw(r);
+    });
 
     document.addEventListener("mouseup", (e) => {
-      if (!start || finished) return;
-      const r = rect(e);
+      if (e.button !== 0 || !start || finished) return;
+      const r = dragging ? rect(e) : levels[level];
       start = null;
-      if (r.width < 4 || r.height < 4) {
-        document.body.classList.remove("dragging");
-        selection.style.display = "none";
-        dims.style.display = "none";
+      dragging = false;
+      document.body.classList.remove("dragging");
+      if (!r || r.width < 4 || r.height < 4) {
+        clear();
+        hover();
+        show();
         return;
       }
       finished = true;
-      selection.style.display = "none";
-      dims.style.display = "none";
+      clear();
       document.getElementById("edge").style.display = "none";
       bridge.done(r);
     });
 
+    function clear() {
+      document.body.classList.remove("selecting");
+      selection.style.display = "none";
+      dims.style.display = "none";
+    }
+
     function draw(r) {
+      document.body.classList.add("selecting");
+      selection.style.display = "block";
+      dims.style.display = "block";
       selection.style.left = r.x + "px";
       selection.style.top = r.y + "px";
       selection.style.width = r.width + "px";
       selection.style.height = r.height + "px";
       dims.textContent = Math.round(r.width * devicePixelRatio) + " × " + Math.round(r.height * devicePixelRatio);
-      dims.style.left = r.x + "px";
-      dims.style.top = Math.max(4, r.y - 26) + "px";
+      dims.style.left = Math.max(10, r.x) + "px";
+      dims.style.top = Math.max(10, r.y - 28) + "px";
     }
   </script>
 </body>

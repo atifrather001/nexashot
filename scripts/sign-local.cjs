@@ -38,11 +38,13 @@ exports.default = async function afterPack(context) {
     return;
   }
   console.log(`  • sign-local: signing ${path.basename(appPath)} with "${IDENTITY}"`);
-  // Loose helper executables (the text-grab OCR helper) aren't reached by
+  // Loose helper executables (Grab Text, the window picker) aren't reached by
   // --deep, so sign them first; the app's seal then covers them.
-  const helper = path.join(appPath, "Contents", "Resources", "app.asar.unpacked", "electron", "bin", "snapshot-ocr");
-  if (require("node:fs").existsSync(helper)) {
-    execFileSync("codesign", ["--force", "--sign", IDENTITY, helper], { stdio: "inherit" });
+  for (const name of ["snapshot-ocr", "snapshot-picker"]) {
+    const helper = path.join(appPath, "Contents", "Resources", "app.asar.unpacked", "electron", "bin", name);
+    if (require("node:fs").existsSync(helper)) {
+      execFileSync("codesign", ["--force", "--sign", IDENTITY, helper], { stdio: "inherit" });
+    }
   }
   execFileSync("codesign", ["--force", "--deep", "--sign", IDENTITY, appPath], { stdio: "inherit" });
   execFileSync("codesign", ["--verify", "--deep", "--strict", appPath], { stdio: "inherit" });
