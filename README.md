@@ -1,6 +1,8 @@
 # NexaShot
 
-A free, open source screenshot and screen capture app for macOS and Windows, by **NexaSecure Cloud and AI**.
+NexaShot is a free, open source screenshot tool for Mac and Windows, by **NexaSecure Cloud and AI**. Capture an area, a
+window, the whole screen or a long scrolling page, mark it up with arrows, text and blur, or copy the text out of it
+with OCR. Nothing is uploaded.
 
 **[Download NexaShot](https://atifrather001.github.io/nexashot/)**
 
@@ -100,7 +102,7 @@ Builds go to `release/unpacked.noindex/` (Spotlight skips it); the installers ar
 ```bash
 npm install
 npm run desktop    # build and launch the app
-npm run dist:mac   # release/NexaShot-<version>-{arm64,x64}.dmg + .zip
+npm run dist:mac   # release/NexaShot-<version>-{arm64,x64}.dmg
 npm run dist:win   # release/NexaShot-Setup-<version>-x64.exe + Portable .exe
 npm run dist:all   # both (Windows installers cross-build on a Mac)
 ```
